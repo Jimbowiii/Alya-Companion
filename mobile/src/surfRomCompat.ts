@@ -1,6 +1,6 @@
 import { open as tauriOpen } from "@tauri-apps/plugin-dialog";
 import { copyFile } from "@tauri-apps/plugin-fs";
-import { BaseDirectory, resolve } from "@tauri-apps/api/path";
+import { BaseDirectory, cacheDir, resolve } from "@tauri-apps/api/path";
 
 type OpenOptions = Parameters<typeof tauriOpen>[0];
 
@@ -13,7 +13,8 @@ async function materializeAndroidContentUri(uri: string): Promise<string> {
     toPathBaseDir: BaseDirectory.Cache,
   });
 
-  return await resolve(cacheName, BaseDirectory.Cache);
+  const cachePath = await cacheDir();
+return await resolve(cachePath, cacheName);
 }
 
 export async function openSurfRom(options?: OpenOptions): Promise<any> {
