@@ -1,3 +1,4 @@
+mod roms;
 mod stream;
 mod mods;
 use reqwest::header::{ACCEPT, USER_AGENT};
@@ -1184,6 +1185,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .invoke_handler(tauri::generate_handler![
+            roms::export_embedded_rom,
+            roms::embedded_rom_info,
             stream::show_stream_webview,
             stream::hide_stream_webview,
             stream::reload_stream_webview,

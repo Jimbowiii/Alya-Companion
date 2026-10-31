@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { appDataDir, join } from "@tauri-apps/api/path";
-import { open, confirm } from "@tauri-apps/plugin-dialog";
-import { copyFile, exists, mkdir, remove } from "@tauri-apps/plugin-fs";
+import { confirm } from "@tauri-apps/plugin-dialog";
+import { exists, mkdir, remove } from "@tauri-apps/plugin-fs";
 import { saveAndroidSurfActivePatch } from "./sync";
 
 export type MobileSurfState = {
@@ -76,13 +76,8 @@ async function surfDirectory() {
 }
 
 export async function chooseMobileSurfRom(userId: string): Promise<MobileSurfState | null> {
-  const selected = await open({
-    multiple: false,
-    directory: false,
-    title: "Choisir la ROM Pokémon Blanche utilisée par PokeMMO",
-    filters: [{ name: "ROM Nintendo DS", extensions: ["nds"] }],
-  });
-  if (!selected || Array.isArray(selected)) return null;
+  const selected = await invoke<{ uri: string; displayName: string }>("mobile_pick_surf_rom");
+  if (!selected?.uri) return null;
 
   const dir = await surfDirectory();
   const backupPath = await join(dir, BACKUP_FILE);
@@ -90,14 +85,16 @@ export async function chooseMobileSurfRom(userId: string): Promise<MobileSurfSta
     try { await remove(backupPath); } catch {}
   }
 
-  // Android returns a content:// URI. The dialog grants it to the fs scope,
-  // while persisted-scope keeps that grant available after an app restart.
-  await copyFile(selected, backupPath);
+  await invoke("mobile_copy_surf_rom_to_path", {
+    sourceUri: selected.uri,
+    destinationPath: backupPath,
+  });
+
   const originalSha256 = await invoke<string>("mobile_surf_hash_file", { path: backupPath });
 
   const state: MobileSurfState = {
-    romUri: selected,
-    romLabel: labelFromUri(selected),
+    romUri: selected.uri,
+    romLabel: selected.displayName || labelFromUri(selected.uri),
     backupPath,
     originalSha256,
     activePatchId: null,
@@ -105,6 +102,7 @@ export async function chooseMobileSurfRom(userId: string): Promise<MobileSurfSta
     activeOutputSha256: null,
     selectedAt: Date.now(),
   };
+
   writeMobileSurfState(state);
   await saveAndroidSurfActivePatch(userId, null);
   return state;
@@ -133,7 +131,10 @@ export async function applyMobileSurfPatch(
   try {
     // Always overwrite the user-selected ROM from a freshly patched copy of
     // the ORIGINAL backup, never from the previously patched ROM.
-    await copyFile(result.outputPath, state.romUri);
+    await invoke("mobile_write_surf_rom_from_path", {
+      sourcePath: result.outputPath,
+      targetUri: state.romUri,
+    });
   } catch (error) {
     throw new Error(
       `Le patch a été généré mais Android a refusé l'écriture dans la ROM sélectionnée. Resélectionne la ROM pour renouveler l'autorisation. (${String(error)})`,
@@ -167,7 +168,10 @@ export async function restoreMobileSurfOriginal(
     throw new Error("Le backup original ALYA n'existe plus. Sélectionne à nouveau ta ROM.");
   }
 
-  await copyFile(state.backupPath, state.romUri);
+  await invoke("mobile_write_surf_rom_from_path", {
+    sourcePath: state.backupPath,
+    targetUri: state.romUri,
+  });
   const next: MobileSurfState = {
     ...state,
     activePatchId: null,

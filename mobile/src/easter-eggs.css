@@ -1,0 +1,35 @@
+.alya-easter-egg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+  backdrop-filter: blur(3px);
+}
+
+.alya-easter-egg-overlay.alya-easter-egg-visible {
+  opacity: 1;
+}
+
+.alya-easter-egg-image {
+  display: block;
+  max-width: min(92vw, 980px);
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 18px;
+  filter: drop-shadow(0 18px 44px rgba(0, 0, 0, 0.55));
+  transform: scale(0.96);
+  animation: alya-easter-pop 240ms ease forwards;
+}
+
+@keyframes alya-easter-pop {
+  to {
+    transform: scale(1);
+  }
+}

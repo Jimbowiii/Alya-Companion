@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{fs, io::Read, path::{Path, PathBuf}};
-use tauri::{AppHandle, Manager};
+use tauri::{path::BaseDirectory, AppHandle, Manager};
+use tauri_plugin_fs::FsExt;
 
 #[derive(Debug, Clone, Deserialize)]
 struct SurfPatchManifest {
@@ -42,32 +43,46 @@ fn sha256_file(path: &Path) -> Result<String, String> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
-fn surf_resources_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let bundled = app.path().resource_dir()
-        .map_err(|e| format!("Dossier resources introuvable: {e}"))?
-        .join("resources")
-        .join("surf");
-    if bundled.join("patches.json").is_file() {
-        return Ok(bundled);
-    }
-
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("resources")
-        .join("surf");
-    if dev.join("patches.json").is_file() {
-        return Ok(dev);
-    }
-
-    Err("Ressources Surf introuvables (resources/surf/patches.json).".into())
+fn surf_resource_path(app: &AppHandle, relative: &str) -> Result<PathBuf, String> {
+    app.path()
+        .resolve(
+            format!("resources/surf/{relative}"),
+            BaseDirectory::Resource,
+        )
+        .map_err(|e| format!("Ressource Surf introuvable ({relative}): {e}"))
 }
 
-fn load_manifest(app: &AppHandle) -> Result<(PathBuf, SurfPatchManifest), String> {
-    let dir = surf_resources_dir(app)?;
-    let raw = fs::read_to_string(dir.join("patches.json"))
+fn load_manifest(app: &AppHandle) -> Result<SurfPatchManifest, String> {
+    let manifest_path = surf_resource_path(app, "patches.json")?;
+    let raw = app
+        .fs()
+        .read_to_string(&manifest_path)
         .map_err(|e| format!("Lecture du manifeste Surf impossible: {e}"))?;
-    let manifest = serde_json::from_str::<SurfPatchManifest>(&raw)
-        .map_err(|e| format!("Manifeste Surf invalide: {e}"))?;
-    Ok((dir, manifest))
+
+    serde_json::from_str::<SurfPatchManifest>(&raw)
+        .map_err(|e| format!("Manifeste Surf invalide: {e}"))
+}
+
+fn materialize_patch_resource(
+    app: &AppHandle,
+    patch_file: &str,
+    work_dir: &Path,
+) -> Result<PathBuf, String> {
+    let bundled_path = surf_resource_path(app, patch_file)?;
+    let bytes = app
+        .fs()
+        .read(&bundled_path)
+        .map_err(|e| format!("Lecture du patch Surf impossible ({patch_file}): {e}"))?;
+
+    let file_name = Path::new(patch_file)
+        .file_name()
+        .ok_or_else(|| format!("Nom de patch Surf invalide: {patch_file}"))?;
+
+    let local_path = work_dir.join(file_name);
+    fs::write(&local_path, bytes)
+        .map_err(|e| format!("Copie locale du patch Surf impossible: {e}"))?;
+
+    Ok(local_path)
 }
 
 #[tauri::command]
@@ -91,7 +106,7 @@ pub async fn mobile_surf_apply_patch(
             return Err("Backup ROM original introuvable. Resélectionne ta ROM.".to_string());
         }
 
-        let (resource_dir, manifest) = load_manifest(&app_for_task)?;
+        let manifest = load_manifest(&app_for_task)?;
         let patch = manifest.patches.into_iter()
             .find(|p| p.id == patch_id)
             .ok_or_else(|| format!("Profil Surf inconnu: {patch_id}"))?;
@@ -105,25 +120,30 @@ pub async fn mobile_surf_apply_patch(
             }
         }
 
-        let patch_path = resource_dir.join(&patch.patch_file);
-        if !patch_path.is_file() {
-            return Err(format!("Patch Surf introuvable: {}", patch.patch_file));
-        }
-        let patch_hash = sha256_file(&patch_path)?;
-        if !patch_hash.eq_ignore_ascii_case(&patch.patch_sha256) {
-            return Err(format!("Patch Surf corrompu: {}", patch.patch_file));
-        }
-
         let work_dir = app_for_task.path().app_data_dir()
             .map_err(|e| format!("Dossier ALYA inaccessible: {e}"))?
             .join("surf-mobile");
         fs::create_dir_all(&work_dir)
             .map_err(|e| format!("Création du dossier Surf impossible: {e}"))?;
+
+        let patch_path = materialize_patch_resource(
+            &app_for_task,
+            &patch.patch_file,
+            &work_dir,
+        )?;
+
+        let patch_hash = sha256_file(&patch_path)?;
+        if !patch_hash.eq_ignore_ascii_case(&patch.patch_sha256) {
+            let _ = fs::remove_file(&patch_path);
+            return Err(format!("Patch Surf corrompu: {}", patch.patch_file));
+        }
         let output_path = work_dir.join("patched-output.nds");
         let _ = fs::remove_file(&output_path);
 
-        oxidelta::io::decode_file(&source_path, &patch_path, &output_path)
-            .map_err(|e| format!("Application xdelta impossible: {e}"))?;
+        let decode_result = oxidelta::io::decode_file(&source_path, &patch_path, &output_path)
+            .map_err(|e| format!("Application xdelta impossible: {e}"));
+        let _ = fs::remove_file(&patch_path);
+        decode_result?;
 
         let output_hash = sha256_file(&output_path)?;
         if let Some(expected) = patch.expected_output_sha256.as_deref() {

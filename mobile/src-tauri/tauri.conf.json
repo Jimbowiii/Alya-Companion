@@ -36,7 +36,8 @@
                                    "versionCode":  12
                                },
                    "resources":  [
-                                     "resources/surf/*"
+                                     "resources/surf/",
+                                     "resources/roms/"
                                  ]
                },
     "plugins":  {

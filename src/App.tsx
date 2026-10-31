@@ -94,6 +94,7 @@ import SidebarGroupedNav from "./SidebarGroupedNav";
 import SidebarCategoryCustomizer from "./SidebarCategoryCustomizer";
 import { ShinyWarWorkbook } from "./ShinyWarWorkbook";
 import { ReadonlyShinyWarBundle } from "./ReadonlyShinyWarBundle";
+import "./easterEggs";
 const EMPTY_SETTINGS: Settings = {
   pokemmo_dir: "",
   rom_path: "",

@@ -16,7 +16,6 @@ import demanta from "../shared/assets/surf-previews/demanta.png";
 import lugiaShiny from "../shared/assets/surf-previews/lugia-shiny.png";
 import lugia from "../shared/assets/surf-previews/lugia-normal.png";
 import latias from "../shared/assets/surf-previews/latias-shiny.png";
-
 const PATCHES = [
   { id: "togekiss-shiny", name: "Togekiss Shiny", image: togekiss },
   { id: "kyogre-shiny", name: "Kyogre Shiny", image: kyogre },
@@ -106,6 +105,26 @@ export function SurfManagerMobilePage({ userId }: { userId: string }) {
       <div><span>UTILITIES</span><h1>Surf Manager</h1><p>Applique directement tes profils Surf sur la ROM utilisée par PokeMMO Android.</p></div>
       <ShipWheel size={25}/>
     </header>
+
+    <div className="mobile-info surf-mobile-guide">
+      <div>
+        <strong>À cette étape : clique sur NON !</strong>
+        <span>Quand PokeMMO demande de copier la ROM dans son stockage, choisis NON.</span>
+        <div style={{ marginTop: "12px" }}>
+  <strong>À cette étape : clique sur NON !</strong>
+  <img
+    src="/surf-click-no.png"
+    alt="PokeMMO : clique sur NON"
+    style={{
+      display: "block",
+      width: "100%",
+      marginTop: "10px",
+      borderRadius: "12px"
+    }}
+  />
+</div>
+      </div>
+    </div>
 
     <div className="mobile-info surf-mobile-warning">
       <Smartphone size={18}/>

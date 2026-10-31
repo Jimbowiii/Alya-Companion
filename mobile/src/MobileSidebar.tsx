@@ -1,27 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  ChevronDown,
-  Cherry,
-  ClipboardList,
-  Home,
-  LogOut,
-  Menu,
-  Settings,
-  Shield,
-  ShipWheel,
-  TimerReset,
-  Package,
-  Sparkles,
-  Swords,
-  Table2,
-  Wrench,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronDown, Cherry, ClipboardList, Home, LogOut, Menu, Settings, Shield, ShipWheel, TimerReset, Package, Sparkles, Swords, Table2, Wrench, X, type LucideIcon, Disc3 } from "lucide-react";
 import alyaIcon from "./shared/assets/alya-icon.png";
 import { MOBILE_SIDEBAR_PREFS_EVENT, readMobileSidebarPrefs } from "./MobileUtilityPanel";
 
-export type MobileTab = "dashboard" | "berries" | "gym" | "raids" | "shinywar" | "surf" | "rotations" | "mods";
+export type MobileTab = "dashboard" | "berries" | "gym" | "raids" | "shinywar" | "surf" | "rotations" | "mods" | "roms";
 
 type Item = { id: MobileTab; label: string; icon: LucideIcon };
 type Group = { id: string; label: string; items: Item[] };
@@ -34,6 +16,8 @@ const GROUPS: Group[] = [
   ]},
   { id: "utilities", label: "Utilities", items: [
     { id: "surf", label: "Surf Manager", icon: ShipWheel },
+    { id: "roms", label: "ROMs", icon: Disc3 },
+      
     { id: "raids", label: "Raids", icon: Swords },
     { id: "rotations", label: "Rotations", icon: TimerReset },
     { id: "mods", label: "Mods", icon: Package },

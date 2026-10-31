@@ -19,6 +19,19 @@ pub struct InstallResult {
   pub bytes: u64,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SurfRomResult {
+  pub uri: String,
+  pub display_name: String,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SurfIoResult {
+  pub bytes: u64,
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct ListFolderResult {
@@ -55,7 +68,62 @@ struct AssetArg<'a> {
   file_name: &'a str,
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SurfCopyToPathArg<'a> {
+  source_uri: &'a str,
+  destination_path: &'a str,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SurfWriteFromPathArg<'a> {
+  source_path: &'a str,
+  target_uri: &'a str,
+}
+
 impl<R: Runtime> ModFolder<R> {
+  #[cfg(target_os = "android")]
+  fn pick_surf_rom(&self) -> Result<SurfRomResult, String> {
+    self.0
+      .run_mobile_plugin("pickSurfRom", ())
+      .map_err(|e| e.to_string())
+  }
+
+  #[cfg(target_os = "android")]
+  fn copy_surf_rom_to_path(
+    &self,
+    source_uri: &str,
+    destination_path: &str,
+  ) -> Result<SurfIoResult, String> {
+    self.0
+      .run_mobile_plugin(
+        "copySurfRomToPath",
+        SurfCopyToPathArg {
+          source_uri,
+          destination_path,
+        },
+      )
+      .map_err(|e| e.to_string())
+  }
+
+  #[cfg(target_os = "android")]
+  fn write_surf_rom_from_path(
+    &self,
+    source_path: &str,
+    target_uri: &str,
+  ) -> Result<SurfIoResult, String> {
+    self.0
+      .run_mobile_plugin(
+        "writeSurfRomFromPath",
+        SurfWriteFromPathArg {
+          source_path,
+          target_uri,
+        },
+      )
+      .map_err(|e| e.to_string())
+  }
+
   #[cfg(target_os = "android")]
   fn pick_folder(&self) -> Result<FolderResult, String> {
     self.0
@@ -243,3 +311,56 @@ pub fn mobile_install_packaged_mod<R: Runtime>(
   }
 }
 
+
+
+#[tauri::command]
+pub fn mobile_pick_surf_rom<R: Runtime>(app: AppHandle<R>) -> Result<SurfRomResult, String> {
+  #[cfg(target_os = "android")]
+  {
+    app.mod_folder().pick_surf_rom()
+  }
+
+  #[cfg(not(target_os = "android"))]
+  {
+    let _ = app;
+    Err("Disponible uniquement sur Android.".into())
+  }
+}
+
+#[tauri::command]
+pub fn mobile_copy_surf_rom_to_path<R: Runtime>(
+  app: AppHandle<R>,
+  source_uri: String,
+  destination_path: String,
+) -> Result<SurfIoResult, String> {
+  #[cfg(target_os = "android")]
+  {
+    app.mod_folder()
+      .copy_surf_rom_to_path(&source_uri, &destination_path)
+  }
+
+  #[cfg(not(target_os = "android"))]
+  {
+    let _ = (app, source_uri, destination_path);
+    Err("Disponible uniquement sur Android.".into())
+  }
+}
+
+#[tauri::command]
+pub fn mobile_write_surf_rom_from_path<R: Runtime>(
+  app: AppHandle<R>,
+  source_path: String,
+  target_uri: String,
+) -> Result<SurfIoResult, String> {
+  #[cfg(target_os = "android")]
+  {
+    app.mod_folder()
+      .write_surf_rom_from_path(&source_path, &target_uri)
+  }
+
+  #[cfg(not(target_os = "android"))]
+  {
+    let _ = (app, source_path, target_uri);
+    Err("Disponible uniquement sur Android.".into())
+  }
+}

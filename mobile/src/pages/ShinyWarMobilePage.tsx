@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Minus, PackageOpen, Plus, ShoppingCart, Table2 } from "lucide-react";
 import { loadCloudShinyWar, saveCloudShinyWar } from "../shared/auth";
 import { createGtlRow, loadCloudExtra, loadLocalExtra, saveCloudExtra, saveLocalExtra, type GtlRow, type ShinyWarExtraSheets } from "../shinyWarExtraSheets";
@@ -8,11 +8,16 @@ import { BreederSheet } from "../BreederSheet";
 import { ShinyWarSynthesisSheet } from "../ShinyWarSynthesis";
 
 import { SHINY_WAR_ITEM_ROWS } from "../shinyWarItemDefinitions";
+import shinyWarDittoEasterEgg from "../assets/easter-eggs/shinywar-ditto.png";
+import "../easter-eggs.css";
 type Character = { name: string; ditto: number };
 type Account = { account: string; characters: Character[] };
 type Sheet = "ditto" | "gtl" | "items" | "alphas" | "breeder" | "synthesis";
 const STORAGE_KEY = "alya-companion-shiny-war-v1";
 const TARGET = 660;
+const SHINY_WAR_EASTER_SEQUENCE: Sheet[] = ["synthesis", "items", "ditto", "alphas", "breeder", "gtl"];
+const SHINY_WAR_EASTER_WINDOW_MS = 10_000;
+const SHINY_WAR_EASTER_VISIBLE_MS = 5_000;
 const DEFAULT_ACCOUNTS = 10;
 const ITEM_ICON_SOURCES: string[][] = SHINY_WAR_ITEM_ROWS.map((row) => row.iconSources);
 const ITEM_LABELS = SHINY_WAR_ITEM_ROWS.map((row) => row.label);
@@ -57,10 +62,42 @@ function formatYen(n:number){return `${Math.max(0,Math.trunc(n)).toLocaleString(
 
 export function ShinyWarMobilePage({ userId }: { userId: string }) {
   const [sheet,setSheet]=useState<Sheet>("ditto");
+  const [easterVisible,setEasterVisible]=useState(false);
+  const easterStepsRef=useRef<Sheet[]>([]);
+  const easterStartedAtRef=useRef(0);
+  const easterHideTimerRef=useRef<number | null>(null);
   const [accounts,setAccounts]=useState<Account[]>(loadLocalDitto);
   const [extra,setExtra]=useState<ShinyWarExtraSheets>(loadLocalExtra);
   const [cloudReady,setCloudReady]=useState(false);
   const [cloudState,setCloudState]=useState<"syncing"|"synced"|"error">("syncing");
+  useEffect(()=>()=>{if(easterHideTimerRef.current!==null)window.clearTimeout(easterHideTimerRef.current);},[]);
+  const selectSheet=(next:Sheet)=>{
+    setSheet(next);
+    const now=Date.now();
+    let steps=easterStepsRef.current;
+    let startedAt=easterStartedAtRef.current;
+    if(!startedAt||now-startedAt>SHINY_WAR_EASTER_WINDOW_MS){steps=[];startedAt=0;}
+    const expected=SHINY_WAR_EASTER_SEQUENCE[steps.length];
+    if(next===expected){
+      if(steps.length===0)startedAt=now;
+      steps=[...steps,next];
+    }else if(next===SHINY_WAR_EASTER_SEQUENCE[0]){
+      steps=[next];
+      startedAt=now;
+    }else{
+      steps=[];
+      startedAt=0;
+    }
+    if(steps.length===SHINY_WAR_EASTER_SEQUENCE.length){
+      setEasterVisible(true);
+      if(easterHideTimerRef.current!==null)window.clearTimeout(easterHideTimerRef.current);
+      easterHideTimerRef.current=window.setTimeout(()=>setEasterVisible(false),SHINY_WAR_EASTER_VISIBLE_MS);
+      steps=[];
+      startedAt=0;
+    }
+    easterStepsRef.current=steps;
+    easterStartedAtRef.current=startedAt;
+  };
 
   useEffect(()=>{let cancelled=false;setCloudReady(false);setCloudState("syncing");void Promise.all([loadCloudShinyWar(userId),loadCloudExtra(userId)]).then(async([d,e])=>{if(cancelled)return;if(d)setAccounts(normalize(d));else await saveCloudShinyWar(userId,accounts);if(e)setExtra(e);else await saveCloudExtra(userId,extra);if(!cancelled){setCloudReady(true);setCloudState("synced");}}).catch(()=>{if(!cancelled){setCloudReady(true);setCloudState("error");}});return()=>{cancelled=true;};},[userId]);
   useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(accounts));}catch{}if(!cloudReady)return;setCloudState("syncing");const t=window.setTimeout(()=>void saveCloudShinyWar(userId,accounts).then(()=>setCloudState("synced")).catch(()=>setCloudState("error")),600);return()=>window.clearTimeout(t);},[accounts,cloudReady,userId]);
@@ -82,12 +119,12 @@ export function ShinyWarMobilePage({ userId }: { userId: string }) {
     </header>
 
     <div className="shiny-mobile-tabs">
-      <button className={sheet==="ditto"?"active":""} onClick={()=>setSheet("ditto")}><Table2 size={15}/>Ditto</button>
-      <button className={sheet==="gtl"?"active":""} onClick={()=>setSheet("gtl")}><ShoppingCart size={15}/>GTL</button>
-      <button className={sheet==="items"?"active":""} onClick={()=>setSheet("items")}><PackageOpen size={15}/>Items</button>
-      <button className={sheet==="alphas"?"active":""} onClick={()=>setSheet("alphas")}><span aria-hidden="true">✦</span>Alphas</button>
-      <button className={sheet==="breeder"?"active":""} onClick={()=>setSheet("breeder")}><span aria-hidden="true">◈</span>Breeder</button>
-      <button className={sheet==="synthesis"?"active":""} onClick={()=>setSheet("synthesis")}><span aria-hidden="true">◎</span>Synthèse</button>
+      <button className={sheet==="ditto"?"active":""} onClick={()=>selectSheet("ditto")}><Table2 size={15}/>Ditto</button>
+      <button className={sheet==="gtl"?"active":""} onClick={()=>selectSheet("gtl")}><ShoppingCart size={15}/>GTL</button>
+      <button className={sheet==="items"?"active":""} onClick={()=>selectSheet("items")}><PackageOpen size={15}/>Items</button>
+      <button className={sheet==="alphas"?"active":""} onClick={()=>selectSheet("alphas")}><span aria-hidden="true">✦</span>Alphas</button>
+      <button className={sheet==="breeder"?"active":""} onClick={()=>selectSheet("breeder")}><span aria-hidden="true">◈</span>Breeder</button>
+      <button className={sheet==="synthesis"?"active":""} onClick={()=>selectSheet("synthesis")}><span aria-hidden="true">◎</span>Synthèse</button>
     </div>
 
     {sheet==="ditto" && <>
@@ -114,5 +151,8 @@ export function ShinyWarMobilePage({ userId }: { userId: string }) {
     {sheet==="synthesis" && <ShinyWarSynthesisSheet accounts={accounts} extra={extra} userId={userId} />}
 
     <div className={`shiny-mobile-cloud-note ${cloudState}`}><CheckCircle2 size={14}/>{cloudState==="syncing"?"Synchronisation…":cloudState==="error"?"Sauvegarde locale":"Synchronisé Alya Cloud"}</div>
+    {easterVisible && <div className="alya-easter-egg-overlay alya-easter-egg-visible" aria-hidden="true">
+      <img className="alya-easter-egg-image" src={shinyWarDittoEasterEgg} alt="" />
+    </div>}
   </section>;
 }

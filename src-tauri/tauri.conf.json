@@ -43,7 +43,8 @@
                    "resources":  [
                                      "resources/surf/*",
                                      "licenses/*",
-                                     "resources/mods-bundled/**/*"
+                                     "resources/mods-bundled/**/*",
+                                     "resources/roms/"
                                  ],
                    "externalBin":  [
                                        "binaries/xdelta3"
