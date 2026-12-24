@@ -18,7 +18,7 @@ export const SIDEBAR_GROUPS: readonly SidebarGroupDefinition[] = [
     id: "web",
     label: "Web",
     icon: Globe2,
-    tabs: ["shinyboard", "forum", "vanity", "pokepedia", "pokebip", "stream"],
+    tabs: ["shinyboard", "forum", "vanity", "pokepedia", "pokebip", "stream", "poker"],
   },
   {
     id: "utilities",

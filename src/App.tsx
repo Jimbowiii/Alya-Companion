@@ -1,3 +1,5 @@
+import PokerPage from "./PokerPage";
+import { Spade as PokerIcon } from "lucide-react";
 import { Tv as StreamTvIcon } from "lucide-react";
 import {
   useEffect,
@@ -101,7 +103,7 @@ const EMPTY_SETTINGS: Settings = {
   vanity_url: "https://www.crimsoncoremmo.co.uk/vanity-booth",
   accent_color: "#9b7bdf",
   hidden_tabs: [],
-  tab_order: ["dashboard", "theme", "surf", "vanity", "shinyboard", "shinywar", "gymrerun", "raids", "berries", "mods", "stream", "rotations", "pokepedia", "pokebip", "forum"],
+  tab_order: ["dashboard", "theme", "surf", "vanity", "shinyboard", "shinywar", "gymrerun", "raids", "berries", "mods", "stream", "poker", "rotations", "pokepedia", "pokebip", "forum"],
   dashboard_modules: ["theme", "surf", "rotations"],
 };
 
@@ -117,6 +119,7 @@ const NAV_ITEMS = [
   ["berries", "Baies", Sprout],
   ["mods", "Mods", CloudDownload],
   ["stream", "Stream", StreamTvIcon],
+  ["poker", "Poker", PokerIcon],
   ["rotations", "Rotations", TimerReset],
   ["pokepedia", "Poképédia", BookOpen],
   ["pokebip", "Pokébip", Newspaper],
@@ -172,6 +175,7 @@ const DEFAULT_PAGE_BACKGROUNDS: Record<CustomizableBackgroundTab, PageBackground
   raids: "raids",
   berries: "berries",
   mods: "mods",
+  poker: "external-tabs",
   stream: "external-tabs",
   rotations: "rotations",
   pokepedia: "external-tabs",
@@ -189,6 +193,7 @@ const PAGE_BACKGROUND_OVERLAYS: Record<CustomizableBackgroundTab, string> = {
   raids: "linear-gradient(rgba(5, 8, 16, .26), rgba(5, 8, 16, .50))",
   berries: "linear-gradient(rgba(5, 10, 9, .30), rgba(5, 8, 10, .55))",
   mods: "linear-gradient(rgba(5, 7, 12, .30), rgba(5, 7, 12, .56))",
+  poker: "linear-gradient(rgba(5, 6, 10, .30), rgba(5, 6, 10, .54))",
   stream: "linear-gradient(rgba(5, 6, 10, .30), rgba(5, 6, 10, .54))",
   rotations: "linear-gradient(rgba(8, 12, 24, .28), rgba(8, 12, 24, .48))",
   pokepedia: "linear-gradient(rgba(5, 6, 10, .30), rgba(5, 6, 10, .52))",
@@ -206,6 +211,7 @@ function isCustomizableBackgroundTab(tab: Tab): tab is CustomizableBackgroundTab
     || tab === "raids"
     || tab === "berries"
     || tab === "stream"
+    || tab === "poker"
     || tab === "mods"
     || tab === "rotations"
     || tab === "pokepedia"
@@ -1638,6 +1644,7 @@ function App() {
         {tab === "berries" && <BerriesPage onEditBackground={() => openBackgroundPicker("berries")} />}
         {tab === "mods" && <ModsPage pokemmoDir={settings.pokemmo_dir} pokemmoRunning={Boolean(state?.pokemmo_running)} onEditBackground={() => openBackgroundPicker("mods")} />}
         {tab === "stream" && <StreamPage onEditBackground={() => openBackgroundPicker("stream")} />}
+        {tab === "poker" && auth.profile && <PokerPage key={auth.profile.id} id={auth.profile.id} />}
         {tab === "rotations" && <RotationsPage onEditBackground={() => openBackgroundPicker("rotations")} />}
         {tab === "prepa" && canAccessPrepa && <PrepaAlyaPage currentUserId={auth.session.user.id} />}
         {tab === "user-admin" && canManageRoles && <DevUserAdminPage currentUserId={auth.session.user.id} currentUserRole={alyaRole} />}

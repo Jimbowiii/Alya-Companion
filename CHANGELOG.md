@@ -1,3 +1,12 @@
+## [1.0.0-rc.14] - 2026-12-24
+
+### Poker Express sur PC
+
+- Ouvrez Web → Poker pour créer une table privée ou rejoindre le salon ALYA.
+- Texas Hold’em de 2 à 10 joueurs avec 500 jetons chacun, sans argent réel ni roulette.
+- Blinds progressives, suivi des victoires et revanche.
+- Le mode Poker est disponible sur PC. La version Android conserve ses fonctionnalités actuelles.
+
 ## [1.0.0-rc.13] - 2026-10-30 ÔÇö Shiny-Wars Update
 
 Cette release améliore principalement l'expérience mobile et finalise l'intégration de la page ROMs sur Android.
