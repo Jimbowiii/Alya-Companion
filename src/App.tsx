@@ -1,3 +1,5 @@
+import {AccessPanel} from "./AccessPanel";
+import Club from "./Club";
 import PokerPage from "./PokerPage";
 import { Spade as PokerIcon } from "lucide-react";
 import { Tv as StreamTvIcon } from "lucide-react";
@@ -109,7 +111,7 @@ const EMPTY_SETTINGS: Settings = {
 
 const NAV_ITEMS = [
   ["dashboard", "Dashboard", Gauge],
-  ["theme", "AlyArchetype", Sparkles],
+  ["theme", "ALYA Theme", Sparkles],
   ["surf", "Surf Manager", ShipWheel],
   ["vanity", "Vanity", ImageIcon],
   ["shinyboard", "Shinyboard", Gem],
@@ -153,7 +155,7 @@ type PageBackgroundAsset = {
 const PAGE_BACKGROUND_STORAGE_KEY = "alya-companion-page-backgrounds-v1";
 
 const PAGE_BACKGROUND_ASSETS: readonly PageBackgroundAsset[] = [
-  { id: "alyarchetype", label: "AlyArchetype", src: alyarchetypeBackground, kind: "image" },
+  { id: "alyarchetype", label: "ALYA Theme", src: alyarchetypeBackground, kind: "image" },
   { id: "surf-manager", label: "Surf Manager", src: surfManagerBackground, kind: "image" },
   { id: "shiny-war", label: "Shiny-War", src: shinyWarBackground, kind: "image" },
   { id: "rotations", label: "Rotations", src: rotationsBackground, kind: "image" },
@@ -874,6 +876,7 @@ function DevUserAdminPage({ currentUserId, currentUserRole }: { currentUserId: s
     <header className="page-header">
       <div><p className="eyebrow">DEV · GOUROU</p><h1>Gestion utilisateurs</h1><p>Gère les rôles, les badges et les annonces globales ALYA selon ton niveau d'accès.</p></div>
       <div className="page-header-actions">
+        <AccessPanel id={currentUserId} role={currentUserRole}/>
         <button className="ghost staff-event-tab-button" onClick={() => setAdminView("event")}><Megaphone size={17}/> Événement Dashboard</button>
         <button className="ghost" onClick={() => void refresh()} disabled={loading}><RefreshCw size={17}/> Actualiser</button>
       </div>
@@ -999,6 +1002,20 @@ function App() {
   const draggedTabRef = useRef<Tab | null>(null);
   const dragOrderRef = useRef<Tab[] | null>(null);
   const embeddedHostRef = useRef<HTMLDivElement | null>(null);
+
+  const folder = state?.settings.pokemmo_dir;
+  const [themeError,setThemeError]=useState("");
+  useEffect(()=>{
+    if(!folder)return;
+    let live=true;
+    setThemeError("");
+    api.refreshTheme().then(status=>{
+      if(!live)return;
+      setState(current=>current?.settings.pokemmo_dir===folder ? {...current,theme_status:status}:current);
+      if(status.update_available && status.local_version) setMessage({kind:"ok",text:"ALYA Theme "+status.latest_version+" disponible."});
+    }).catch(e=>{if(live)setThemeError(String(e))});
+    return ()=>{live=false};
+  },[folder,state?.theme_status?.local_version ?? "",!!state?.theme_status?.migration]);
 
   const notify = (kind: "ok" | "error", text: string) => setMessage({ kind, text });
 
@@ -1398,6 +1415,7 @@ function App() {
 
   return (
     <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`} style={appStyle}>
+      {canManageRoles&&auth.pending>0&&tab!=='user-admin'&&<button className="accessPing" onClick={()=>setTab('user-admin')}>{auth.pending} inscription{auth.pending>1?'s':''} en attente</button>}
       <CrossDeviceSyncBridge userId={auth.session.user.id} />
       <BerriesTimerWatcher />
       <aside className="sidebar">
@@ -1407,6 +1425,7 @@ function App() {
             <div className="brand-copy"><strong>ALYA Companion</strong></div>
           </div>
         </div>
+        <Club key={auth.session.user.id} id={auth.session.user.id} staff={canManageRoles} pending={auth.pending} update={companionUpdate?.update_available?companionUpdate.latest_version:undefined} go={setTab} />
         <div className="sidebar-scroll">
           <SidebarGroupedNav
             items={nav}
@@ -1469,7 +1488,7 @@ function App() {
       </div>
 
       <main
-        className={`content ${tab === "dashboard" ? "dashboard-content" : ""} ${tab === "shinywar" ? "shinywar-content" : ""} ${tab === "surf" ? "surf-content" : ""} ${tab === "theme" ? "theme-content" : ""} ${tab === "rotations" ? "rotations-content" : ""} ${tab === "gymrerun" ? "gym-rerun-content" : ""} ${tab === "raids" ? "raid-content" : ""} ${tab === "berries" ? "berries-content" : ""} ${tab === "mods" ? "mods-content" : ""} ${tab === "settings" ? "settings-content" : ""} ${tab === "prepa" || tab === "user-admin" ? "staff-content" : ""} ${EXTERNAL_TABS[tab] ? "external-content" : ""}`}
+        className={`content ${tab === "poker" ? "poker-content" : ""} ${tab === "dashboard" ? "dashboard-content" : ""} ${tab === "shinywar" ? "shinywar-content" : ""} ${tab === "surf" ? "surf-content" : ""} ${tab === "theme" ? "theme-content" : ""} ${tab === "rotations" ? "rotations-content" : ""} ${tab === "gymrerun" ? "gym-rerun-content" : ""} ${tab === "raids" ? "raid-content" : ""} ${tab === "berries" ? "berries-content" : ""} ${tab === "mods" ? "mods-content" : ""} ${tab === "settings" ? "settings-content" : ""} ${tab === "prepa" || tab === "user-admin" ? "staff-content" : ""} ${EXTERNAL_TABS[tab] ? "external-content" : ""}`}
         style={contentBackgroundStyle}
       >
         {tab === "dashboard" && <video className="dashboard-media" src={dashboardBackground} autoPlay loop muted playsInline aria-hidden="true" />}
@@ -1529,15 +1548,15 @@ function App() {
             )}
             <DashboardEventWidget />
             <div className="hero-card">
-              <div><span className="kicker">ALYA Companion</span><h2>Un seul endroit pour tes outils PokeMMO.</h2><p>Thème AlyArchetype, Surf Manager, Vanity, Shiny-War, rotations légendaires, Shinyboard, Poképédia, Pokébip et forum dans une seule application.</p></div>
+              <div><span className="kicker">ALYA Companion</span><h2>Un seul endroit pour tes outils PokeMMO.</h2><p>ALYA Theme, Surf Manager, Vanity, Shiny-War, rotations légendaires, Shinyboard, Poképédia, Pokébip et forum dans une seule application.</p></div>
               <div className="hero-orb"><img src={alyaIcon} alt="" /></div>
             </div>
             <div className="grid three dashboard-modules-grid">
               {dashboardModules.includes("theme") && <article className="card">
-                <div className="card-title"><Sparkles size={18} /><span>AlyArchetype</span></div>
+                <div className="card-title"><Sparkles size={18} /><span>ALYA Theme</span></div>
                 <strong className="big-value">{theme?.local_version ?? "Non détecté"}</strong>
-                <p>{theme?.latest_version ? `Dernière release : ${theme.latest_version}` : "Source : Jimbowiii/AlyArchetype · AlyArchetype.zip"}</p>
-                {theme && <StatusPill ok={Boolean(theme.local_version) && !theme.update_available}>{!theme.local_version ? "Installation disponible" : theme.update_available ? "Mise à jour disponible" : "À jour"}</StatusPill>}
+                <p>{theme?.latest_version ? `Dernière release : ${theme.latest_version}` : "GitHub · ALYA_Theme.mod"}</p>
+                {theme?.latest_version && <StatusPill ok={Boolean(theme.local_version) && !theme.update_available}>{!theme.local_version ? "Installation disponible" : theme.update_available ? "Mise à jour disponible" : "À jour"}</StatusPill>}
               </article>}
               {dashboardModules.includes("surf") && <article className="card">
                 <div className="card-title"><ShipWheel size={18} /><span>Surf</span></div>
@@ -1593,10 +1612,11 @@ function App() {
           </section>
         )}
 
+        {tab === "theme" && themeError && <p role="status">{themeError}</p>}
         {tab === "theme" && <ThemePage theme={theme} busy={busy} configured={Boolean(settings.pokemmo_dir)} onEditBackground={() => openBackgroundPicker("theme")} onRefresh={() => run("theme-refresh", async () => {
-          const refreshed = await api.refreshTheme();
+          const refreshed = await api.refreshTheme(); setThemeError("");
           setState((current) => current ? { ...current, theme_status: refreshed } : current);
-        }, "Release AlyArchetype vérifiée.", false)} onUpdate={() => run("theme-update", api.updateTheme, "AlyArchetype mis à jour.").then(() => refreshCompanionUpdate().catch(() => undefined))} onRestore={() => run("theme-restore", api.restoreTheme, "Backup AlyArchetype restauré.")} />}
+        }, "Release ALYA Theme vérifiée.", false)} onUpdate={() => run("theme-update", api.updateTheme, "ALYA Theme mis à jour.")} onRestore={() => run("theme-restore", api.restoreTheme, "Backup ALYA Theme restauré.")} />}
 
         {tab === "surf" && (
           <section className="surf-page">
@@ -1644,7 +1664,7 @@ function App() {
         {tab === "berries" && <BerriesPage onEditBackground={() => openBackgroundPicker("berries")} />}
         {tab === "mods" && <ModsPage pokemmoDir={settings.pokemmo_dir} pokemmoRunning={Boolean(state?.pokemmo_running)} onEditBackground={() => openBackgroundPicker("mods")} />}
         {tab === "stream" && <StreamPage onEditBackground={() => openBackgroundPicker("stream")} />}
-        {tab === "poker" && auth.profile && <PokerPage key={auth.profile.id} id={auth.profile.id} />}
+        {auth.profile && <div style={{display:tab==="poker"?"contents":"none"}}><PokerPage key={auth.profile.id} id={auth.profile.id} /></div>}
         {tab === "rotations" && <RotationsPage onEditBackground={() => openBackgroundPicker("rotations")} />}
         {tab === "prepa" && canAccessPrepa && <PrepaAlyaPage currentUserId={auth.session.user.id} />}
         {tab === "user-admin" && canManageRoles && <DevUserAdminPage currentUserId={auth.session.user.id} currentUserRole={alyaRole} />}
@@ -1659,12 +1679,12 @@ function App() {
               <p className="settings-note">Les patches Surf et xdelta3 sont intégrés à ALYA Companion : l'utilisateur n'a aucune dépendance externe à installer.</p>
             </div>
             <div className="settings-card">
-              <h2>AlyArchetype</h2>
+              <h2>ALYA Theme</h2>
               <div className="fixed-config">
-                <div><span>GitHub</span><strong>Jimbowiii/AlyArchetype</strong></div>
-                <div><span>Asset de release</span><strong>AlyArchetype.zip</strong></div>
-                <div><span>Installation</span><strong>data/mods/AlyArchetype.zip</strong></div>
-                <div><span>Backup</span><strong>data/mods/AlyArchetype.backup.zip</strong></div>
+                <div><span>GitHub</span><strong>ALYA Theme</strong></div>
+                <div><span>Asset de release</span><strong>ALYA_Theme.mod</strong></div>
+                <div><span>Installation</span><strong>data/mods/ALYA_Theme.mod</strong></div>
+                <div><span>Backup</span><strong>data/ALYA-Backups/</strong></div>
               </div>
             </div>
             <div className="settings-card companion-update-card">
@@ -1928,7 +1948,7 @@ function ThemePage({ theme, busy, configured, onRefresh, onUpdate, onRestore, on
   const localVersion = theme?.local_version ?? null;
   const latestVersion = theme?.latest_version ?? null;
   const sameVersion = Boolean(localVersion && latestVersion && localVersion === latestVersion);
-  const actionLabel = !localVersion
+  const actionLabel = theme?.migration ? "Migrer vers ALYA Theme" : !localVersion
     ? latestVersion ? `Installer ${latestVersion}` : "Installer"
     : sameVersion
       ? `Réinstaller ${latestVersion}`
@@ -1936,7 +1956,7 @@ function ThemePage({ theme, busy, configured, onRefresh, onUpdate, onRestore, on
   const busyLabel = !localVersion ? "Installation…" : sameVersion ? "Réinstallation…" : "Mise à jour…";
 
   return <section className="theme-page">
-    <header className="page-header"><div><p className="eyebrow">GitHub Releases</p><h1>AlyArchetype</h1><p>Même logique que ton updater actuel : version.txt + info.xml, release Jimbowiii/AlyArchetype, asset AlyArchetype.zip et backup unique dans data/mods.</p></div><div className="page-header-actions"><PageBackgroundButton tabLabel="AlyArchetype" onClick={onEditBackground} /><button className="ghost" disabled={!configured || Boolean(busy)} onClick={onRefresh}><RefreshCw size={17}/> Vérifier</button></div></header>
+    <header className="page-header"><div><p className="eyebrow">GitHub Releases</p><h1>ALYA Theme</h1><p>Le fichier .mod reste intact. L’ancien thème est sauvegardé hors des mods actifs lors de l’installation.</p></div><div className="page-header-actions"><PageBackgroundButton tabLabel="ALYA Theme" onClick={onEditBackground} /><button className="ghost" disabled={!configured || Boolean(busy)} onClick={onRefresh}><RefreshCw size={17}/> Vérifier</button></div></header>
     {!configured ? <div className="empty-state"><CloudDownload size={32}/><h3>Configuration requise</h3><p>Renseigne uniquement le dossier principal de PokeMMO dans Settings.</p></div> : <>
       <div className="version-row">
         <div className="version-card"><span>Installée</span><strong>{localVersion ?? "Non installé"}</strong></div>
@@ -1944,7 +1964,7 @@ function ThemePage({ theme, busy, configured, onRefresh, onUpdate, onRestore, on
         <div className="version-card accent"><span>Dernière release</span><strong>{latestVersion ?? "—"}</strong></div>
       </div>
       <div className="card changelog"><div className="card-title"><CloudDownload size={18}/><span>{theme?.release_name ?? "Release notes"}</span></div><pre>{theme?.changelog ?? "Clique sur Vérifier pour charger la dernière release."}</pre>{theme?.published_at && <small>Publiée : {new Date(theme.published_at).toLocaleString("fr-FR")}</small>}</div>
-      <div className="action-row"><button className="primary" disabled={!latestVersion || Boolean(busy)} onClick={onUpdate}><CloudDownload size={17}/> {busy === "theme-update" ? busyLabel : actionLabel}</button><button className="ghost" disabled={Boolean(busy) || !theme?.backup_available} onClick={onRestore}><RotateCcw size={17}/> Restaurer AlyArchetype.backup.zip</button></div>
+      <div className="action-row"><button className="primary" disabled={!latestVersion || Boolean(busy) || (!!localVersion && !sameVersion && !theme?.update_available)} onClick={onUpdate}><CloudDownload size={17}/> {busy === "theme-update" ? busyLabel : actionLabel}</button><button className="ghost" disabled={Boolean(busy) || !theme?.backup_available} onClick={onRestore}><RotateCcw size={17}/> Restaurer la sauvegarde</button></div>
     </>}
   </section>;
 }

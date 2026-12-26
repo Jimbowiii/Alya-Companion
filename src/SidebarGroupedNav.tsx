@@ -1,3 +1,4 @@
+import {Shortcut} from "./Sections"
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ChevronDown } from "lucide-react";
@@ -127,7 +128,7 @@ export default function SidebarGroupedNav({ items, activeTab, collapsed, onSelec
 
               <div className="sidebar-group-collapse" aria-hidden={!isOpen}>
                 <div className="sidebar-group-inner">
-                  {groupItems.map((item) => renderItem(item, true))}
+                  {groupItems.map((item) => renderItem(item, true))}<Shortcut group={group.id}/>
                 </div>
               </div>
             </section>

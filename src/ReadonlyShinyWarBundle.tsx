@@ -1,3 +1,4 @@
+import {TargetSheet} from "./TargetSheet";
 import { useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { loadCloudShinyWar } from "./auth";
@@ -6,7 +7,7 @@ import { StaffSynthesisReply, SynthesisOverview, type SynthesisAccount } from ".
 import "./shiny-war-prepa-all.css";
 
 import { SHINY_WAR_ITEM_ROWS } from "./shinyWarItemDefinitions";
-type ReadonlySheet = "synthesis" | "ditto" | "gtl" | "items" | "alphas" | "breeder";
+type ReadonlySheet = "synthesis" | "ditto" | "gtl" | "items" | "alphas" | "target" | "breeder";
 
 const ITEM_ROWS = SHINY_WAR_ITEM_ROWS;
 
@@ -75,6 +76,7 @@ export function ReadonlyShinyWarBundle({
       <button className={sheet==="items"?"active":""} onClick={()=>setSheet("items")}>Items</button>
       <button className={sheet==="alphas"?"active":""} onClick={()=>setSheet("alphas")}>Alphas</button>
       <button className={sheet==="breeder"?"active":""} onClick={()=>setSheet("breeder")}>Breeder</button>
+      <button className={sheet==="target"?"active":""} onClick={()=>setSheet("target")}>Target</button>
       <span>Lecture seule</span>
     </div>
 
@@ -87,6 +89,7 @@ export function ReadonlyShinyWarBundle({
     {sheet === "gtl" && <ReadonlyGtl extra={extra}/>}
     {sheet === "items" && <ReadonlyItems extra={extra}/>}
     {sheet === "alphas" && <ReadonlyAlphas extra={extra}/>}
+    {sheet==="target" && <TargetSheet key={targetUserId} userId={targetUserId} readOnly/>}
     {sheet === "breeder" && <ReadonlyBreeder extra={extra}/>}
   </div>;
 }

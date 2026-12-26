@@ -260,6 +260,16 @@ export function GymRerunPage({ onEditBackground, onBackgroundVideoChange }: GymR
   };
 
   const toggleStep = (teamId: string, step: number) => {
+    const route=GYM_RERUN_TEAMS.find(t=>t.id===teamId)
+    const next=route?.path.find(s=>s.number===step)
+    if(next){
+      const key="alya.gyms"
+      const dates=JSON.parse(localStorage.getItem(key)||"{}")
+      const city=next.region+" · "+next.city
+      if(progress[teamId]?.includes(step))delete dates[city]
+      else dates[city]=Date.now()
+      localStorage.setItem(key,JSON.stringify(dates))
+    }
     setProgress((current) => {
       const values = current[teamId] ?? [];
       return {

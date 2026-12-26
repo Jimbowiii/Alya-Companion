@@ -1,0 +1,101 @@
+.guildTheme .club button,
+.guildTheme .sidebar button,
+.guildTheme .mobile-drawer-item {
+  border-radius: var(--round);
+}
+.guildTheme .club button[aria-pressed="true"],
+.guildTheme .sidebar .nav-active {
+  border-color: var(--gem);
+  box-shadow: inset 0 -2px var(--gem);
+}
+.guildTheme .club small,
+.guildTheme .club > .crow strong {
+  color: var(--gem);
+}
+.guildTheme.iridescent .club > .crow strong {
+  background: linear-gradient(110deg, var(--gem), #c6a9ff, #ffcade);
+  background-clip: text;
+  color: transparent;
+}
+.guildTheme.customArt .club:not(.mini) {
+  background:
+    linear-gradient(#0a0c20bf, #101126e6),
+    var(--art) center/cover;
+}
+.guildTheme.dust .clubShade:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(var(--gem) 1px, transparent 2px),
+    radial-gradient(#fff 1px, transparent 1.5px);
+  background-size:
+    121px 93px,
+    191px 139px;
+  opacity: 0.34;
+  animation: drift 20s linear infinite;
+}
+@keyframes drift {
+  to {
+    background-position:
+      121px -186px,
+      -191px -139px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guildTheme.dust .clubShade:after {
+    animation: none;
+  }
+}
+.club .guild:empty {
+  display: none;
+}
+.club .guild .banner {
+  padding: 24px;
+  background: radial-gradient(ellipse at 95% 0%, #574597, #191d38 58%), #121833;
+  border-color: #575980;
+}
+.club .guild .banner h2 {
+  font-size: clamp(20px, 4vw, 32px);
+  letter-spacing: -0.03em;
+}
+.club .guild label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.club .guild form textarea {
+  flex: 1 0 100%;
+}
+.club .guild button {
+  margin: 3px;
+}
+.club .guild input[type="number"] {
+  max-width: 110px;
+}
+.club .guild canvas:focus {
+  outline: 2px solid var(--gem);
+  outline-offset: -2px;
+}
+.club .guild p {
+  white-space: pre-wrap;
+}
+.club .guild .cgrid article {
+  min-width: 0;
+}
+.club nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.club nav button {
+  white-space: nowrap;
+}
+.clubShade .club>nav{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:6px;overflow-x:auto;min-height:44px;margin:0;padding:2px;max-width:100%;scrollbar-width:thin}
+.clubShade .club>nav button{flex:0 0 auto;min-width:0;width:auto;padding:8px 12px;white-space:nowrap;justify-content:center}
+.clubShade .club>nav button:before,.clubShade .club>nav button:after{display:none}
+.clubShade .club .guild canvas{display:block;max-width:min(100%, 89vh);margin:8px auto 12px}
+.clubShade .club .crow{flex-shrink:0}
+.clubShade .club .crow select{max-width:48%}

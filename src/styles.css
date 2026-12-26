@@ -263,7 +263,7 @@ nav .nav-active {
 .sidebar-collapsed .sidebar-tool-row .customize-trigger,
 .sidebar-collapsed .sidebar-tool-row .sidebar-settings-trigger { width: 32px; height: 36px; }
 .running-warning { font-size:12px; color:#e9b77b; line-height:1.4; }
-.content { height: 100vh; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 34px 42px 50px; max-width: 1280px; width:100%; margin:0 auto; }
+.content { height: 100vh; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 34px 42px 50px; min-width: 0; max-width: none; width:100%; margin:0; background-size: cover; background-position: center; background-repeat: no-repeat; }
 .page-header { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:26px; }
 .page-header h1 { font-size:30px; margin:2px 0 8px; }
 .page-header p { color:#8d91a0; max-width:760px; margin:0; line-height:1.55; }
@@ -3859,3 +3859,30 @@ button.staff-user-row:hover { transform:translateY(-1px); border-color:var(--acc
   background-color: #080a10;
 }
 /* ALYA_MODS_BACKGROUND_V1_1_END */
+
+/* Backgrounds fill the content grid cell. Only the inner controls are constrained. */
+.app-shell > main.content[style*="background-image"] {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+.app-shell > .content.poker-content {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background-color: #0a0c19;
+}
+.poker-content > .poker-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  z-index: 1;
+}
+.poker-content > .toast { position: absolute; right: 16px; max-width: calc(100% - 32px); }

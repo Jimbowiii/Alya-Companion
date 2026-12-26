@@ -1,3 +1,4 @@
+import {TargetSheet} from "./TargetSheet";
 ﻿import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Minus, Plus, Table2, ShoppingCart, PackageOpen, ImageIcon } from "lucide-react";
 import { loadCloudShinyWar, saveCloudShinyWar } from "./auth";
@@ -10,7 +11,7 @@ import { ShinyWarSynthesisSheet } from "./ShinyWarSynthesis";
 import { SHINY_WAR_ITEM_ROWS } from "./shinyWarItemDefinitions";
 type ShinyWarCharacter = { name: string; ditto: number };
 type ShinyWarAccount = { account: string; characters: ShinyWarCharacter[] };
-type Sheet = "ditto" | "gtl" | "items" | "alphas" | "breeder" | "synthesis";
+type Sheet = "ditto" | "gtl" | "items" | "alphas" | "target" | "breeder" | "synthesis";
 
 const STORAGE_KEY = "alya-companion-shiny-war-v1";
 const ACCOUNT_COUNT = 10;
@@ -129,10 +130,10 @@ export function ShinyWarWorkbook({ userId, onEditBackground }: { userId: string;
   const removeGtl = () => setExtra(cur=>({...cur,gtlRows:cur.gtlRows.slice(0,-1)}));
   const updateItemQty = (index:number, value:number) => setExtra(cur=>({...cur,itemQuantities:cur.itemQuantities.map((q,i)=>i===index?Math.max(0,Math.trunc(value||0)):q)}));
 
-  const title = sheet === "ditto" ? "Suivi Ditto" : sheet === "gtl" ? "GTL" : sheet === "items" ? "Items" : sheet === "alphas" ? "Alphas" : sheet === "breeder" ? "Breeder" : "Synthèse";
+  const title = sheet === "ditto" ? "Suivi Ditto" : sheet === "gtl" ? "GTL" : sheet === "items" ? "Items" : sheet === "alphas" ? "Alphas" : sheet === "target" ? "Target" : sheet === "breeder" ? "Breeder" : "Synthèse";
   return <section className="shiny-war-page">
     <header className="page-header shiny-war-header">
-      <div><p className="eyebrow">Shiny-War</p><h1>{title}</h1><p>{sheet === "ditto" ? "Comptes, personnages et Ditto." : sheet === "gtl" ? "Ce que tu as à récupérer de tes ventes GTL." : sheet === "items" ? "Suivi rapide de tes items." : sheet === "alphas" ? "Suivi de tes Pokémon Alpha des cinq premières générations." : sheet === "breeder" ? "Suivi de tes breeders par type et groupe d’œuf." : "Vue globale de toute ta préparation Shiny-War."}</p></div>
+      <div><p className="eyebrow">Shiny-War</p><h1>{title}</h1><p>{sheet === "target" ? "Tes cibles de chasse et tes stocks pour la reproduction." : sheet === "ditto" ? "Comptes, personnages et Ditto." : sheet === "gtl" ? "Ce que tu as à récupérer de tes ventes GTL." : sheet === "items" ? "Suivi rapide de tes items." : sheet === "alphas" ? "Suivi de tes Pokémon Alpha des cinq premières générations." : sheet === "breeder" ? "Suivi de tes breeders par type et groupe d’œuf." : "Vue globale de toute ta préparation Shiny-War."}</p></div>
       <div className="shiny-war-summary">
         {sheet === "ditto" && <><div><span>Total actuel</span><strong>{dittoTotal.toLocaleString("fr-FR")}</strong></div><div><span>Comptes</span><strong>{accounts.length}</strong></div><div><span>À 660</span><strong>{completed}/{accounts.length*3}</strong></div></>}
         {sheet === "gtl" && <><div><span>Lignes</span><strong>{extra.gtlRows.length}</strong></div><div className="wide"><span>À récupérer</span><strong>{formatYen(gtlTotal)}</strong></div></>}
@@ -154,6 +155,7 @@ export function ShinyWarWorkbook({ userId, onEditBackground }: { userId: string;
           <button className={sheet==="items"?"active":""} onClick={()=>setSheet("items")}><PackageOpen size={15}/> Items</button>
           <button className={sheet==="alphas"?"active":""} onClick={()=>setSheet("alphas")}><span aria-hidden="true">✦</span> Alphas</button>
           <button className={sheet==="breeder"?"active":""} onClick={()=>setSheet("breeder")}><span aria-hidden="true">◈</span> Breeder</button>
+          <button className={sheet==="target"?"active":""} onClick={()=>setSheet("target")}><span aria-hidden="true">◎</span> Target</button>
           <button className={sheet==="synthesis"?"active":""} onClick={()=>setSheet("synthesis")}><span aria-hidden="true">◎</span> Synthèse</button>
         </div>
         {sheet === "ditto" && <div className="shiny-war-account-actions"><button className="shiny-war-remove-account" onClick={removeAccount} disabled={accounts.length<=1}><Minus size={15}/> Supprimer</button><button className="shiny-war-add-account" onClick={addAccount}><Plus size={15}/> Ajouter un compte</button></div>}
@@ -172,11 +174,12 @@ export function ShinyWarWorkbook({ userId, onEditBackground }: { userId: string;
       </tbody></table></div>}
 
       {sheet === "items" && <div className="shiny-war-table-wrap"><table className="shiny-war-table shiny-items-table"><thead><tr><th>Items</th><th>Quantité</th><th>Total</th></tr></thead><tbody>
-        {ITEM_ICON_SOURCES.map((sources,index)=><tr key={SHINY_WAR_ITEM_ROWS[index]?.key ?? index} className={SHINY_WAR_ITEM_ROWS[index]?.fossil ? "shiny-item-fossil-row" : ""}><td className="shiny-item-icon-cell"><div className={`shiny-item-icon-content ${index < 8 ? "no-label" : ""}`}><ShinyWarItemIcons sources={sources} index={index}/>{index >= 8 ? <span className="shiny-item-label">{ITEM_LABELS[index]}</span> : null}</div></td><td><input type="number" min="0" value={extra.itemQuantities[index]??0} onChange={e=>updateItemQty(index,Number.parseInt(e.target.value||"0",10)||0)}/></td><td className="shiny-extra-total-cell"><strong>{((extra.itemQuantities[index]??0)*ITEM_UNIT_VALUES[index]).toLocaleString("fr-FR")}</strong></td></tr>)}
+        {ITEM_ICON_SOURCES.map((sources,index)=><tr key={SHINY_WAR_ITEM_ROWS[index]?.key ?? index} className={SHINY_WAR_ITEM_ROWS[index]?.fossil ? "shiny-item-fossil-row" : ""}><td className="shiny-item-icon-cell"><div className={`shiny-item-icon-content ${index < 7 ? "no-label" : ""}`}><ShinyWarItemIcons sources={sources} index={index}/>{index >= 7 ? <span className="shiny-item-label">{ITEM_LABELS[index]}</span> : null}</div></td><td><input type="number" min="0" value={extra.itemQuantities[index]??0} onChange={e=>updateItemQty(index,Number.parseInt(e.target.value||"0",10)||0)}/></td><td className="shiny-extra-total-cell"><strong>{((extra.itemQuantities[index]??0)*ITEM_UNIT_VALUES[index]).toLocaleString("fr-FR")}</strong></td></tr>)}
         <tr className="shiny-war-grand-total-row"><td colSpan={2}><strong>Total</strong><span>Somme des {ITEM_ICON_SOURCES.length} lignes</span></td><td><strong>{itemTotal.toLocaleString("fr-FR")}</strong></td></tr>
       </tbody></table></div>}
 
       {sheet === "alphas" && <AlphaSheet rows={extra.alphaRows} onChange={(alphaRows) => setExtra(cur => ({ ...cur, alphaRows }))} />}
+    {sheet==="target" && <TargetSheet key={userId} userId={userId}/>}
       {sheet === "breeder" && <BreederSheet rows={extra.breederRows} onChange={(breederRows) => setExtra(cur => ({ ...cur, breederRows }))} />}
       {sheet === "synthesis" && <ShinyWarSynthesisSheet accounts={accounts} extra={extra} userId={userId} />}
 

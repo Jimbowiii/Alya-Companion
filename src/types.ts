@@ -9,6 +9,7 @@ export type Settings = {
 };
 
 export type ThemeStatus = {
+  migration?: boolean;
   local_version: string | null;
   latest_version: string | null;
   release_name: string | null;

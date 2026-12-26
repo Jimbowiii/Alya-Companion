@@ -46,12 +46,6 @@ export const SHINY_WAR_ITEM_ROWS: ShinyWarItemDefinition[] = [
     unitValue: 1,
   },
   {
-    key: "item-7",
-    label: "Item 7",
-    iconSources: ["/assets/shinywar/shinywar-item-7.png"],
-    unitValue: 1,
-  },
-  {
     key: "item-new-before-fossils",
     label: "Item 8",
     iconSources: ["https://cdn.discordapp.com/emojis/1260898524254703747.webp?size=32"],
