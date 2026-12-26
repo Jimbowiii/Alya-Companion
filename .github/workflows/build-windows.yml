@@ -178,6 +178,9 @@ jobs:
           }
 
 
+      - name: Prepare mobile assets and shared poker
+        run: node mobile/scripts/sync-shared.mjs
+
       - name: Generate Android launcher icons
         working-directory: mobile
         run: npx tauri icon ./app-icon.png
@@ -239,6 +242,15 @@ jobs:
             Get-ChildItem $apkRoot -Filter *.apk -File -Recurse | ForEach-Object { Write-Host $_.FullName }
             throw "APK release signe introuvable."
           }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($apk.FullName)
+          try {
+            foreach ($mod in @("ALYA-No-Pokemon-Cries.mod", "ALYA-Shiny-Sound-Louder.mod")) {
+              $item = $archive.GetEntry("assets/alya-mods/$mod")
+              $original = Get-Item (Join-Path $env:GITHUB_WORKSPACE "src-tauri/resources/mods-bundled/$mod")
+              if (!$item -or $item.Length -ne $original.Length) { throw "Mod absent ou incomplet dans APK : $mod" }
+            }
+          } finally { $archive.Dispose() }
           Copy-Item $apk.FullName (Join-Path $env:GITHUB_WORKSPACE "ALYA-Companion-Android.apk") -Force
           Write-Host "APK: $($apk.FullName)"
 
