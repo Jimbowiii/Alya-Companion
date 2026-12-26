@@ -1,15 +1,16 @@
+import {Shortcut} from "./shared/Sections"
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Cherry, ClipboardList, Home, LogOut, Menu, Settings, Shield, ShipWheel, TimerReset, Package, Sparkles, Swords, Table2, Wrench, X, type LucideIcon, Disc3 } from "lucide-react";
+import { Spade, ChevronDown, Cherry, ClipboardList, Home, LogOut, Menu, Settings, Shield, ShipWheel, TimerReset, Package, Sparkles, Swords, Table2, Wrench, X, type LucideIcon, Disc3 } from "lucide-react";
 import alyaIcon from "./shared/assets/alya-icon.png";
 import { MOBILE_SIDEBAR_PREFS_EVENT, readMobileSidebarPrefs } from "./MobileUtilityPanel";
 
-export type MobileTab = "dashboard" | "berries" | "gym" | "raids" | "shinywar" | "surf" | "rotations" | "mods" | "roms";
+export type MobileTab = "dashboard" | "berries" | "gym" | "raids" | "shinywar" | "surf" | "rotations" | "mods" | "roms" | "poker";
 
 type Item = { id: MobileTab; label: string; icon: LucideIcon };
 type Group = { id: string; label: string; items: Item[] };
 
 const GROUPS: Group[] = [
-  { id: "home", label: "Accueil", items: [{ id: "dashboard", label: "Dashboard", icon: Home }] },
+  { id: "home", label: "Accueil", items: [{ id: "dashboard", label: "Dashboard", icon: Home }, { id: "poker", label: "Poker", icon: Spade }] },
   { id: "money", label: "Make Big Money", items: [
     { id: "berries", label: "Baies", icon: Cherry },
     { id: "gym", label: "Gym Rerun", icon: Sparkles },
@@ -133,7 +134,7 @@ export function MobileSidebar({
                 return <button key={item.id} className={`mobile-drawer-item ${tab === item.id ? "is-active" : ""}`} onClick={() => { onNavigate(item.id); onClose(); }}>
                   <Icon size={18}/><span>{item.label}</span>
                 </button>;
-              })}
+              })}<Shortcut group={group.id} close={onClose}/>
             </div></div>
           </section>;
         })}
