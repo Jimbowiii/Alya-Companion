@@ -41,3 +41,4 @@ mobile/src-tauri/gen/android/app/build/
 mobile/node_modules/
 node_modules/
 mobile/src-tauri/gen/android/app/src/main/assets/alya-roms/*.nds
+/mobile/public/poker/
