@@ -1,6 +1,6 @@
 [package]
 name = "alya-companion-mobile"
-version = "1.0.0-rc.14"
+version = "1.0.0-rc.16"
 description = "ALYA Companion Mobile"
 authors = ["ALYA"]
 edition = "2021"
