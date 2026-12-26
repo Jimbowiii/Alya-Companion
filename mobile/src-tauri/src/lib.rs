@@ -26,6 +26,7 @@ pub fn run() {
             mod_folder::mobile_copy_surf_rom_to_path,
             mod_folder::mobile_write_surf_rom_from_path,
             mod_folder::mobile_pick_mod_folder,
+            mod_folder::mobile_theme,
             mod_folder::mobile_list_mod_folder,
             mod_folder::mobile_copy_mod_to_folder,
             mod_folder::mobile_download_mod_to_folder,

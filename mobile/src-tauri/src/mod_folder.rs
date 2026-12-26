@@ -221,10 +221,11 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 }
 
 #[tauri::command]
-pub fn mobile_pick_mod_folder<R: Runtime>(app: AppHandle<R>) -> Result<FolderResult, String> {
+pub async fn mobile_pick_mod_folder<R: Runtime>(app: AppHandle<R>) -> Result<FolderResult, String> {
   #[cfg(target_os = "android")]
   {
-    app.mod_folder().pick_folder()
+    tauri::async_runtime::spawn_blocking(move || app.mod_folder().pick_folder())
+      .await.map_err(|e| e.to_string())?
   }
 
   #[cfg(not(target_os = "android"))]
@@ -235,13 +236,14 @@ pub fn mobile_pick_mod_folder<R: Runtime>(app: AppHandle<R>) -> Result<FolderRes
 }
 
 #[tauri::command]
-pub fn mobile_list_mod_folder<R: Runtime>(
+pub async fn mobile_list_mod_folder<R: Runtime>(
   app: AppHandle<R>,
   tree_uri: String,
 ) -> Result<Vec<String>, String> {
   #[cfg(target_os = "android")]
   {
-    app.mod_folder().list_folder(&tree_uri)
+    tauri::async_runtime::spawn_blocking(move || app.mod_folder().list_folder(&tree_uri))
+      .await.map_err(|e| e.to_string())?
   }
 
   #[cfg(not(target_os = "android"))]
@@ -252,7 +254,7 @@ pub fn mobile_list_mod_folder<R: Runtime>(
 }
 
 #[tauri::command]
-pub fn mobile_copy_mod_to_folder<R: Runtime>(
+pub async fn mobile_copy_mod_to_folder<R: Runtime>(
   app: AppHandle<R>,
   tree_uri: String,
   source_uri: String,
@@ -260,8 +262,9 @@ pub fn mobile_copy_mod_to_folder<R: Runtime>(
 ) -> Result<InstallResult, String> {
   #[cfg(target_os = "android")]
   {
-    app.mod_folder()
-      .copy_to_folder(&tree_uri, &source_uri, &fallback_file_name)
+    tauri::async_runtime::spawn_blocking(move || app.mod_folder()
+      .copy_to_folder(&tree_uri, &source_uri, &fallback_file_name))
+      .await.map_err(|e| e.to_string())?
   }
 
   #[cfg(not(target_os = "android"))]
@@ -272,7 +275,7 @@ pub fn mobile_copy_mod_to_folder<R: Runtime>(
 }
 
 #[tauri::command]
-pub fn mobile_download_mod_to_folder<R: Runtime>(
+pub async fn mobile_download_mod_to_folder<R: Runtime>(
   app: AppHandle<R>,
   tree_uri: String,
   url: String,
@@ -280,8 +283,9 @@ pub fn mobile_download_mod_to_folder<R: Runtime>(
 ) -> Result<InstallResult, String> {
   #[cfg(target_os = "android")]
   {
-    app.mod_folder()
-      .download_to_folder(&tree_uri, &url, &fallback_file_name)
+    tauri::async_runtime::spawn_blocking(move || app.mod_folder()
+      .download_to_folder(&tree_uri, &url, &fallback_file_name))
+      .await.map_err(|e| e.to_string())?
   }
 
   #[cfg(not(target_os = "android"))]
@@ -292,7 +296,7 @@ pub fn mobile_download_mod_to_folder<R: Runtime>(
 }
 
 #[tauri::command]
-pub fn mobile_install_packaged_mod<R: Runtime>(
+pub async fn mobile_install_packaged_mod<R: Runtime>(
   app: AppHandle<R>,
   tree_uri: String,
   asset_name: String,
@@ -300,8 +304,9 @@ pub fn mobile_install_packaged_mod<R: Runtime>(
 ) -> Result<InstallResult, String> {
   #[cfg(target_os = "android")]
   {
-    app.mod_folder()
-      .install_packaged(&tree_uri, &asset_name, &file_name)
+    tauri::async_runtime::spawn_blocking(move || app.mod_folder()
+      .install_packaged(&tree_uri, &asset_name, &file_name))
+      .await.map_err(|e| e.to_string())?
   }
 
   #[cfg(not(target_os = "android"))]
@@ -362,5 +367,27 @@ pub fn mobile_write_surf_rom_from_path<R: Runtime>(
   {
     let _ = (app, source_path, target_uri);
     Err("Disponible uniquement sur Android.".into())
+  }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all="camelCase")]
+struct ThemeArg { tree_uri: String, operation: String, expected: String }
+
+#[tauri::command]
+pub async fn mobile_theme<R: Runtime>(
+  app: AppHandle<R>, tree_uri: String, operation: String, expected: String,
+) -> Result<serde_json::Value,String> {
+  #[cfg(target_os="android")]
+  {
+    tauri::async_runtime::spawn_blocking(move || {
+      app.mod_folder().0.run_mobile_plugin::<serde_json::Value>("theme",ThemeArg {tree_uri,operation,expected})
+        .map_err(|e|e.to_string())
+    }).await.map_err(|e|e.to_string())?
+  }
+  #[cfg(not(target_os="android"))]
+  {
+    let _=(app,tree_uri,operation,expected);
+    Err("Disponible sur Android.".into())
   }
 }
