@@ -1,3 +1,14 @@
+## [1.0.0-rc.16.1] - 2026-12-26
+
+- Correction de la compilation Windows du lecteur de version XML.
+- ALYA Theme sur PC et Android vérifie les mises à jour au démarrage et installe le fichier .mod. Les sauvegardes restent hors des mods actifs.
+- Sur Android, les liens des mods peuvent s’ouvrir dans le navigateur. Les installations directes utilisent le dossier autorisé.
+- Le poker propose une table en portrait, les invitations et le mode spectateur. Les joueurs PC et Android partagent les mêmes salons.
+- Shiny War propose le suivi de plusieurs cibles dans Target. L’objet interdit a été retiré.
+- Le Companion regroupe les outils de guilde, World, les saisons et la gestion des accès.
+
+Les services de guilde et de poker ont été mis à jour sur Supabase.
+
 ## [1.0.0-rc.16] - 2026-12-26
 
 - ALYA Theme sur PC et Android vérifie les mises à jour au démarrage et installe le fichier .mod. Les sauvegardes restent hors des mods actifs.
