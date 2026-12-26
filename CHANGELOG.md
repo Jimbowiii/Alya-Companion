@@ -1,3 +1,23 @@
+## [1.0.0-rc.16] - 2026-12-26
+
+- ALYA Theme sur PC et Android vérifie les mises à jour au démarrage et installe le fichier .mod. Les sauvegardes restent hors des mods actifs.
+- Sur Android, les liens des mods peuvent s’ouvrir dans le navigateur. Les installations directes utilisent le dossier autorisé.
+- Le poker propose une table en portrait, les invitations et le mode spectateur. Les joueurs PC et Android partagent les mêmes salons.
+- Shiny War propose le suivi de plusieurs cibles dans Target. L’objet interdit a été retiré.
+- Le Companion regroupe les outils de guilde, World, les saisons et la gestion des accès.
+
+Les changements serveur sont documentés dans serveur/NOTES-TECHNIQUES.md et nécessitent une validation avant déploiement.
+
+## [1.0.0-rc.15] - 2026-12-24
+
+### Poker Express sur PC
+
+- Les dos des cartes arborent le logo ALYA et un motif tribal rouge et bleu nuit.
+- Les mises rejoignent le pot en pièces animées. Les cartes déjà distribuées restent en place.
+- À l’abattage, les cartes de la combinaison gagnante s’illuminent. Les autres sont grisées.
+- Après une victoire par abandon, cliquez sur « Voir la suite » pour découvrir les cartes communes restantes. Cette vue est personnelle et ne change aucun gain.
+- Vous disposez de 7 secondes entre deux mains pour examiner le résultat.
+
 ## [1.0.0-rc.14] - 2026-12-24
 
 ### Poker Express sur PC

@@ -49,7 +49,9 @@ export type ShinyWarExtraSheets = {
 };
 
 export const SHINY_EXTRA_LOCAL_KEY = "alya-shiny-war-extra-v1";
-export const ITEM_COUNT = 17;
+export const ITEM_COUNT = 16;
+// Keep a zero in the old item 7 slot on disk for clients using the 17-slot format.
+function storedItems(rows:number[]) { return [...rows.slice(0,6),0,...rows.slice(6)] }
 
 const EGG_GROUP_VALUES: EggGroup[] = [
   "Monster", "Bug", "Flying", "Field", "Fairy", "Plant", "Humanoid", "Mineral",
@@ -127,16 +129,12 @@ export function normalizeExtra(raw: unknown): ShinyWarExtraSheets {
   });
 
   const rawItems = Array.isArray(record.itemQuantities) ? record.itemQuantities : [];
-  // Migration v1.4.0:
-  // les 7 premières quantités sont conservées. L'ancien total générique "Fossiles"
-  // n'est pas attribué arbitrairement à un fossile précis; les 10 nouvelles lignes
-  // (nouvel item + 9 fossiles détaillés) démarrent donc à zéro.
-  const legacyEightItems = rawItems.length === 8;
-  const itemQuantities = Array.from({ length: ITEM_COUNT }, (_, index) => {
-    if (legacyEightItems && index >= 7) return 0;
-    const value = Number(rawItems[index]);
-    return Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
-  });
+  const itemQuantities = Array.from({length:ITEM_COUNT},(_,index)=>{
+    if(rawItems.length===8 && index>=6)return 0
+    const slot = index<6 || rawItems.length===16 ? index : index+1
+    const value=Number(rawItems[slot])
+    return Number.isFinite(value)? Math.max(0,Math.trunc(value)):0
+  })
 
   const rawAlphas = Array.isArray(record.alphaRows) ? record.alphaRows : [];
   const alphaRows = rawAlphas.length ? rawAlphas.map(normalizeAlphaRow) : [createAlphaRow()];
@@ -156,7 +154,7 @@ export function loadLocalExtra(): ShinyWarExtraSheets {
 }
 
 export function saveLocalExtra(value: ShinyWarExtraSheets) {
-  try { localStorage.setItem(SHINY_EXTRA_LOCAL_KEY, JSON.stringify(value)); } catch {}
+  try { localStorage.setItem(SHINY_EXTRA_LOCAL_KEY, JSON.stringify({...value,itemQuantities:storedItems(value.itemQuantities)})); } catch {}
 }
 
 export async function loadCloudExtra(userId: string): Promise<ShinyWarExtraSheets | null> {
@@ -181,7 +179,7 @@ export async function saveCloudExtra(userId: string, value: ShinyWarExtraSheets)
   const { error } = await supabase.from("alya_shiny_war_extra").upsert({
     user_id: userId,
     gtl_rows: value.gtlRows,
-    item_quantities: value.itemQuantities,
+    item_quantities: storedItems(value.itemQuantities),
     alpha_rows: value.alphaRows,
     breeder_rows: value.breederRows,
     updated_at: new Date().toISOString(),

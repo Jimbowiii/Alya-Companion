@@ -1,3 +1,4 @@
+import {AccessPanel} from "./shared/AccessPanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -179,7 +180,7 @@ function UsersMobile({ role, currentUserId }: { role: string; currentUserId: str
   const normalizedRole = role.toLowerCase();
   const canManage = normalizedRole === "dev" || normalizedRole === "gourou";
   if (!canManage) return <div className="mobile-panel-empty error"><Shield size={20}/> Accès DEV / GOUROU requis.</div>;
-  return <div className="mobile-admin-mobile"><div className="mobile-admin-tabs"><button className={section === "roles" ? "active" : ""} onClick={() => setSection("roles")}>Rôles</button><button className={section === "badges" ? "active" : ""} onClick={() => setSection("badges")}>Badges</button><button className={section === "event" ? "active" : ""} onClick={() => setSection("event")}>Événement</button></div>{section === "roles" && <RolesMobile role={role} currentUserId={currentUserId}/>} {section === "badges" && <BadgesMobile/>} {section === "event" && <EventMobile/>}</div>;
+  return <div className="mobile-admin-mobile"><AccessPanel id={currentUserId} role={role}/><div className="mobile-admin-tabs"><button className={section === "roles" ? "active" : ""} onClick={() => setSection("roles")}>Rôles</button><button className={section === "badges" ? "active" : ""} onClick={() => setSection("badges")}>Badges</button><button className={section === "event" ? "active" : ""} onClick={() => setSection("event")}>Événement</button></div>{section === "roles" && <RolesMobile role={role} currentUserId={currentUserId}/>} {section === "badges" && <BadgesMobile/>} {section === "event" && <EventMobile/>}</div>;
 }
 
 function RolesMobile({ role, currentUserId }: { role: string; currentUserId: string }) {

@@ -1,3 +1,5 @@
+mod theme;
+mod discord;
 mod roms;
 mod stream;
 mod mods;
@@ -21,9 +23,7 @@ use zip::ZipArchive;
 const SETTINGS_FILE: &str = "settings.json";
 const SURF_STATE_FILE: &str = "surf-state.json";
 const ALYARCHETYPE_REPO: &str = "Jimbowiii/AlyArchetype";
-const ALYARCHETYPE_ASSET: &str = "AlyArchetype.zip";
-const ALYARCHETYPE_TARGET: &str = "data/mods/AlyArchetype.zip";
-const ALYARCHETYPE_BACKUP: &str = "data/mods/AlyArchetype.backup.zip";
+const ALYARCHETYPE_ASSET: &str = "ALYA_Theme.mod";
 const ALYA_COMPANION_REPO: &str = "Jimbowiii/Alya-Companion";
 const ALYA_COMPANION_INSTALLER: &str = "Alya-Companion-Windows-x64-setup.exe";
 const ALYA_COMPANION_INSTALLER_SHA256: &str = "Alya-Companion-Windows-x64-setup.exe.sha256";
@@ -104,6 +104,7 @@ struct ThemeStatus {
     update_available: bool,
     asset_name: Option<String>,
     backup_available: bool,
+    migration: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -284,7 +285,7 @@ fn ensure_game_closed() -> Result<(), String> {
 
 fn pokemmo_mods_dir(settings: &Settings) -> Result<PathBuf, String> {
     if settings.pokemmo_dir.trim().is_empty() {
-        return Err("Le dossier PokeMMO n'est pas configurÃƒÂ©".into());
+        return Err("Le dossier PokeMMO n’est pas configuré.".into());
     }
     let mods = Path::new(settings.pokemmo_dir.trim())
         .join("data")
@@ -300,55 +301,6 @@ fn pokemmo_mods_dir(settings: &Settings) -> Result<PathBuf, String> {
 
 fn theme_target(settings: &Settings) -> Result<PathBuf, String> {
     Ok(pokemmo_mods_dir(settings)?.join(ALYARCHETYPE_ASSET))
-}
-
-fn theme_backup(settings: &Settings) -> Result<PathBuf, String> {
-    Ok(pokemmo_mods_dir(settings)?.join("AlyArchetype.backup.zip"))
-}
-
-fn read_zip_version(zip_path: &Path) -> Result<String, String> {
-    if !zip_path.is_file() {
-        return Ok("0.0.0".into());
-    }
-    let file = File::open(zip_path)
-        .map_err(|e| format!("Impossible d'ouvrir {}: {e}", zip_path.display()))?;
-    let mut archive =
-        ZipArchive::new(file).map_err(|e| format!("ZIP AlyArchetype invalide: {e}"))?;
-    let mut entry = match archive.by_name("version.txt") {
-        Ok(entry) => entry,
-        Err(_) => return Ok("0.0.0".into()),
-    };
-    let mut version = String::new();
-    entry
-        .read_to_string(&mut version)
-        .map_err(|e| e.to_string())?;
-    let version = version.trim().to_string();
-    if version.is_empty() {
-        Ok("0.0.0".into())
-    } else {
-        Ok(version)
-    }
-}
-
-fn validate_theme_zip(zip_path: &Path) -> Result<String, String> {
-    let file = File::open(zip_path)
-        .map_err(|e| format!("Impossible d'ouvrir le ZIP tÃƒÂ©lÃƒÂ©chargÃƒÂ©: {e}"))?;
-    let mut archive =
-        ZipArchive::new(file).map_err(|e| format!("ZIP tÃƒÂ©lÃƒÂ©chargÃƒÂ© invalide: {e}"))?;
-
-    archive
-        .by_name("info.xml")
-        .map_err(|_| "ZIP invalide : info.xml absent ÃƒÂ  la racine.".to_string())?;
-    archive
-        .by_name("version.txt")
-        .map_err(|_| "ZIP invalide : version.txt absent ÃƒÂ  la racine.".to_string())?;
-    drop(archive);
-
-    let version = read_zip_version(zip_path)?;
-    if version == "0.0.0" {
-        return Err("ZIP invalide : version.txt est vide.".into());
-    }
-    Ok(version)
 }
 
 fn normalize_version(value: &str) -> String {
@@ -393,11 +345,7 @@ fn companion_version_is_newer(remote: &str, local: &str) -> bool {
 }
 
 fn local_theme_version(settings: &Settings) -> Option<String> {
-    let target = theme_target(settings).ok()?;
-    if !target.is_file() {
-        return None;
-    }
-    read_zip_version(&target).ok()
+    theme::installed(&pokemmo_mods_dir(settings).ok()?)
 }
 
 fn build_state(app: &AppHandle) -> Result<AppState, String> {
@@ -405,7 +353,7 @@ fn build_state(app: &AppHandle) -> Result<AppState, String> {
     let target = theme_target(&settings).ok();
     let local_version = local_theme_version(&settings);
     let theme_installed = target.as_ref().is_some_and(|p| p.is_file());
-    let backup_available = theme_backup(&settings).ok().is_some_and(|p| p.is_file());
+    let backup_available = pokemmo_mods_dir(&settings).ok().and_then(|p|theme::backup(&p)).is_some();
     let theme_status = if theme_installed || local_version.is_some() || backup_available {
         Some(ThemeStatus {
             local_version,
@@ -416,6 +364,7 @@ fn build_state(app: &AppHandle) -> Result<AppState, String> {
             update_available: false,
             asset_name: Some(ALYARCHETYPE_ASSET.into()),
             backup_available,
+            migration: target.as_ref().and_then(|p|p.parent()).is_some_and(theme::legacy),
         })
     } else {
         None
@@ -535,19 +484,12 @@ fn save_settings(app: AppHandle, settings: Settings) -> Result<AppState, String>
 #[tauri::command]
 async fn refresh_theme_status(app: AppHandle) -> Result<ThemeStatus, String> {
     let settings = load_settings(&app)?;
-    let target = theme_target(&settings)?;
-    let backup = theme_backup(&settings)?;
+    let mods = pokemmo_mods_dir(&settings)?;
     let (release, asset) = latest_release().await?;
-    let remote = normalize_version(&release.tag_name);
-    let local = if target.is_file() {
-        Some(read_zip_version(&target)?)
-    } else {
-        None
-    };
-    let update_available = match local.as_deref() {
-        Some(local) => version_is_newer(&remote, local),
-        None => true,
-    };
+    let remote = theme::version(&release.tag_name)?;
+    let local = theme::installed(&mods);
+    let migration = theme::legacy(&mods);
+    let update_available = local.as_ref().map_or(true,|v|version_is_newer(&remote,v) || (migration && !version_is_newer(v,&remote)));
     Ok(ThemeStatus {
         local_version: local,
         latest_version: Some(remote),
@@ -556,7 +498,8 @@ async fn refresh_theme_status(app: AppHandle) -> Result<ThemeStatus, String> {
         published_at: release.published_at,
         update_available,
         asset_name: Some(asset.name),
-        backup_available: backup.is_file(),
+        backup_available: theme::backup(&mods).is_some(),
+        migration,
     })
 }
 
@@ -564,121 +507,29 @@ async fn refresh_theme_status(app: AppHandle) -> Result<ThemeStatus, String> {
 async fn update_theme(app: AppHandle) -> Result<String, String> {
     ensure_game_closed()?;
     let settings = load_settings(&app)?;
-    let target = theme_target(&settings)?;
-    let backup = theme_backup(&settings)?;
     let mods = pokemmo_mods_dir(&settings)?;
     let (release, asset) = latest_release().await?;
-    let remote = normalize_version(&release.tag_name);
-
-    let client = reqwest::Client::builder()
-        .build()
-        .map_err(|e| e.to_string())?;
-    let response = client
+    let remote = theme::version(&release.tag_name)?;
+    let mut response = reqwest::Client::builder().https_only(true).build().map_err(|e|e.to_string())?
         .get(&asset.browser_download_url)
-        .header(
-            USER_AGENT,
-            format!("Alya-Companion/{}", env!("CARGO_PKG_VERSION")),
-        )
-        .header(ACCEPT, "application/octet-stream")
-        .send()
-        .await
-        .map_err(|e| format!("TÃƒÂ©lÃƒÂ©chargement impossible: {e}"))?;
-    if !response.status().is_success() {
-        return Err(format!(
-            "TÃƒÂ©lÃƒÂ©chargement refusÃƒÂ©: {}",
-            response.status()
-        ));
-    }
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
-
-    let temp = tempdir().map_err(|e| e.to_string())?;
+        .header(USER_AGENT,format!("Alya-Companion/{}",env!("CARGO_PKG_VERSION")))
+        .header(ACCEPT,"application/octet-stream")
+        .send().await.and_then(|r|r.error_for_status()).map_err(|e|e.to_string())?;
+    let temp = tempdir().map_err(|e|e.to_string())?;
     let downloaded = temp.path().join(ALYARCHETYPE_ASSET);
-    fs::write(&downloaded, &bytes)
-        .map_err(|e| format!("Impossible d'ÃƒÂ©crire le tÃƒÂ©lÃƒÂ©chargement temporaire: {e}"))?;
-
-    let downloaded_version = validate_theme_zip(&downloaded)?;
-    if normalize_version(&downloaded_version) != remote {
-        return Err(format!(
-            "Version du ZIP ({}) diffÃƒÂ©rente de la release ({}).",
-            normalize_version(&downloaded_version),
-            remote
-        ));
+    let mut file = File::create(&downloaded).map_err(|e|e.to_string())?;
+    while let Some(chunk) = response.chunk().await.map_err(|e|e.to_string())? {
+        std::io::Write::write_all(&mut file,&chunk).map_err(|e|e.to_string())?;
     }
-
-    if target.is_file() {
-        for entry in fs::read_dir(&mods).map_err(|e| e.to_string())? {
-            let entry = entry.map_err(|e| e.to_string())?;
-            if !entry.path().is_file() {
-                continue;
-            }
-            let name = entry.file_name().to_string_lossy().to_string();
-            if name.starts_with("AlyArchetype.backup") && name.ends_with(".zip") {
-                fs::remove_file(entry.path())
-                    .map_err(|e| format!("Impossible de supprimer l'ancien backup: {e}"))?;
-            }
-        }
-        fs::copy(&target, &backup)
-            .map_err(|e| format!("Sauvegarde AlyArchetype impossible: {e}"))?;
-    }
-
-    let staged = mods.join("AlyArchetype.update.tmp");
-    if staged.exists() {
-        fs::remove_file(&staged)
-            .map_err(|e| format!("Impossible de nettoyer l'ancien fichier temporaire: {e}"))?;
-    }
-    fs::copy(&downloaded, &staged)
-        .map_err(|e| format!("PrÃƒÂ©paration de la mise ÃƒÂ  jour impossible: {e}"))?;
-
-    if target.exists() {
-        if let Err(e) = fs::remove_file(&target) {
-            let _ = fs::remove_file(&staged);
-            return Err(format!("Impossible de remplacer AlyArchetype.zip: {e}"));
-        }
-    }
-
-    if let Err(e) = fs::rename(&staged, &target) {
-        let _ = fs::remove_file(&staged);
-        if backup.is_file() {
-            let _ = fs::copy(&backup, &target);
-        }
-        return Err(format!(
-            "Installation ÃƒÂ©chouÃƒÂ©e, rollback tentÃƒÂ©: {e}"
-        ));
-    }
-
-    Ok(format!(
-        "AlyArchetype {remote} installÃƒÂ© depuis {}",
-        asset.name
-    ))
+    drop(file);
+    theme::switch(&mods,&downloaded,Some(&remote))
 }
 
 #[tauri::command]
-fn restore_latest_theme_backup(app: AppHandle) -> Result<String, String> {
-    ensure_game_closed()?;
-    let settings = load_settings(&app)?;
-    let target = theme_target(&settings)?;
-    let backup = theme_backup(&settings)?;
-
-    if !backup.is_file() {
-        return Err("Aucun AlyArchetype.backup.zip n'est disponible.".into());
-    }
-    validate_theme_zip(&backup)?;
-
-    let mods = pokemmo_mods_dir(&settings)?;
-    let staged = mods.join("AlyArchetype.restore.tmp");
-    if staged.exists() {
-        fs::remove_file(&staged).map_err(|e| e.to_string())?;
-    }
-    fs::copy(&backup, &staged)
-        .map_err(|e| format!("PrÃƒÂ©paration de la restauration impossible: {e}"))?;
-
-    if target.exists() {
-        fs::remove_file(&target)
-            .map_err(|e| format!("Impossible de remplacer la version installÃƒÂ©e: {e}"))?;
-    }
-    fs::rename(&staged, &target).map_err(|e| format!("Restauration impossible: {e}"))?;
-
-    Ok(format!("Backup restaurÃƒÂ© : {}", backup.display()))
+async fn restore_latest_theme_backup(app: AppHandle) -> Result<String, String> {
+    let mods = pokemmo_mods_dir(&load_settings(&app)?)?;
+    let source = theme::backup(&mods).ok_or("Aucune sauvegarde disponible.")?;
+    theme::switch(&mods,&source,None)
 }
 
 fn surf_resources_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -1185,6 +1036,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .invoke_handler(tauri::generate_handler![
+            discord::alya_presence,
             roms::export_embedded_rom,
             roms::embedded_rom_info,
             stream::show_stream_webview,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   authConfigured,
+  clearLocalAuthSession,
   PASSWORD_RECOVERY_KEY,
   ensureProfile,
   getValidatedSession,
@@ -19,6 +20,8 @@ import {
 } from "./auth";
 
 export function useAlyaAuth() {
+  const [pending,setPending]=useState(0)
+  const [denial,setDenial]=useState<string|null>(null)
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<AlyaProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,7 +44,49 @@ export function useAlyaAuth() {
       return;
     }
 
-    let disposed = false;
+    const client=supabase
+    let disposed = false
+    let checking=false
+    let generation=0
+    const verify = async(nextSession:Session) => {
+      const current=++generation
+      const {data,error}=await client.rpc('alya_my_access').abortSignal(AbortSignal.timeout(10000))
+      if(disposed||generation!==current)return false
+      if(error||!data)throw Error('Vérification de l’accès indisponible. Reconnecte-toi pour réessayer.')
+      if(data.status==='active'){
+        setDenial(null)
+        setPending(Number(data.pending)||0)
+        setProfile(last=>last&&last.id===nextSession.user.id&&last.role!==data.role?{...last,role:data.role}:last)
+        return true
+      }
+      const message:Record<string,string>={pending:'Inscription en attente de validation par un DEV ou un Gourou. Reconnecte-toi après acceptation.',rejected:'Inscription refusée.',banned:'Accès révoqué par l’équipe ALYA.',expired:'Session expirée. Reconnecte-toi.'}
+      setDenial([message[data.status]||'Accès refusé.',data.reason].filter(Boolean).join(' '))
+      setSession(null);setProfile(null);setPending(0)
+      if(data.status==='banned'||data.status==='rejected'){
+        try{await client.auth.signOut({scope:'global'})}catch{}
+      }
+      await clearLocalAuthSession()
+      return false
+    }
+    const poll=async()=>{
+      if(disposed||checking)return
+      checking=true
+      try{
+        const {data}=await client.auth.getSession()
+        if(data.session)await verify(data.session)
+      }catch{
+        if(!disposed){setSession(null);setProfile(null);setError('Accès à vérifier. Vérifie ta connexion puis reconnecte-toi.')}
+      }finally{checking=false}
+    }
+    let timer:number|undefined
+    const schedule=()=>{
+      window.clearInterval(timer)
+      timer=window.setInterval(()=>void poll(),15000)
+    }
+    const notify=()=>{void poll()}
+    window.addEventListener('alya-access-refresh',notify)
+    window.addEventListener('focus',notify)
+
     let unlistenDeepLinks: (() => void) | undefined;
 
     const applyValidatedSession = async () => {
@@ -55,7 +100,11 @@ export function useAlyaAuth() {
       }
 
       if (localStorage.getItem(PASSWORD_RECOVERY_KEY) === "1") setRecoveryMode(true);
+      if(!await verify(validatedSession))return
+      const verified= generation
       const nextProfile = await ensureProfile(validatedSession.user);
+      if(verified!==generation)return
+      schedule()
       if (disposed) return;
       setProfile(nextProfile);
       setSession(validatedSession);
@@ -79,6 +128,7 @@ export function useAlyaAuth() {
       setError(null);
       if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
       if (!nextSession) {
+        ++generation;window.clearInterval(timer);setPending(0)
         setSession(null);
         setProfile(null);
         return;
@@ -121,6 +171,9 @@ export function useAlyaAuth() {
 
     return () => {
       disposed = true;
+      window.clearInterval(timer)
+      window.removeEventListener('alya-access-refresh',notify)
+      window.removeEventListener('focus',notify)
       authListener.subscription.unsubscribe();
       window.removeEventListener("alya-password-recovery", handleRecovery);
       unlistenDeepLinks?.();
@@ -141,7 +194,7 @@ export function useAlyaAuth() {
   }, [session, refreshProfile]);
 
   const runAuth = useCallback(async <T,>(action: () => Promise<T>) => {
-    setError(null);
+    setError(null);setDenial(null)
     try {
       return await action();
     } catch (actionError) {
@@ -155,9 +208,10 @@ export function useAlyaAuth() {
     loading,
     session,
     profile,
-    error,
+    error:denial||error,
+    pending,
     recoveryMode,
-    clearError: () => setError(null),
+    clearError: () => {setError(null);setDenial(null)},
     signIn: (email: string, password: string) => runAuth(() => signInWithEmail(email, password)),
     signUp: (email: string, password: string, username: string) => runAuth(() => signUpWithEmail(email, password, username)),
     signInDiscord: () => runAuth(() => signInWithDiscord()),

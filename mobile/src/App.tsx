@@ -1,3 +1,5 @@
+import {useMobileTheme} from "./useMobileTheme";
+import PokerPage from "./shared/PokerPage";
 import { useState, type CSSProperties } from "react";
 import { AuthGate } from "./shared/AuthGate";
 import { useAlyaAuth } from "./shared/useAlyaAuth";
@@ -30,6 +32,7 @@ const TAB_META: Record<MobileTab, { title: string; background: string; position?
   berries: { title: "Baies", background: berriesBg, position: "center center" },
   gym: { title: "Gym Rerun", background: gymBg, position: "center center" },
   raids: { title: "Raids", background: raidsBg, position: "center center" },
+  poker: { title: "Poker", background: shinyWarBg },
   shinywar: { title: "Shiny-War", background: shinyWarBg, position: "center center" },
   surf: { title: "Surf Manager", background: surfBg, position: "center center" },
   roms: { title: "ROMs", background: romsBg, position: "center center" },
@@ -39,6 +42,7 @@ const TAB_META: Record<MobileTab, { title: string; background: string; position?
 
 export default function App() {
   const auth = useAlyaAuth();
+  const theme = useMobileTheme();
   const [tab, setTab] = useState<MobileTab>("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [utilityMode, setUtilityMode] = useState<MobileUtilityMode | null>(null);
@@ -68,6 +72,7 @@ export default function App() {
   const meta = TAB_META[tab];
   let page;
   switch (tab) {
+    case "poker": page = null; break;
     case "berries": page = <BerriesMobilePage userId={userId} />; break;
     case "gym": page = <GymRerunMobilePage />; break;
     case "raids": page = <RaidsMobilePage />; break;
@@ -75,7 +80,7 @@ export default function App() {
     case "surf": page = <SurfManagerMobilePage userId={userId} />; break;
     case "roms": page = <RomsMobilePage />; break;
     case "rotations": page = <RotationsMobilePage />; break;
-    case "mods": page = <ModsMobilePage />; break;
+    case "mods": page = <ModsMobilePage theme={theme} />; break;
     default: page = <DashboardMobilePage userId={userId} username={username} onNavigate={setTab} />;
   }
 
@@ -83,9 +88,10 @@ export default function App() {
     <header className="mobile-topbar mobile-topbar-v2">
       <MobileMenuButton onClick={() => setDrawerOpen(true)} />
       <div className="mobile-topbar-title"><strong>{meta.title}</strong><span>ALYA Companion</span></div>
-      <div className="mobile-topbar-role">{role.toUpperCase()}</div>
+      <Club mobile go={t=>{if(t==="poker"){setUtilityMode(null);setTab("poker")}else setUtilityMode(t==="user-admin"?"users":"settings")}} openAdmin={()=>setUtilityMode("users")} key={userId} id={userId} pending={auth.pending} staff={["DEV","Gourou"].includes(role)} /> <div className="mobile-topbar-role">{role.toUpperCase()}</div>
     </header>
 
+    {['DEV','Gourou'].includes(role)&&auth.pending>0&&!utilityMode&&<button className="accessPing" onClick={()=>setUtilityMode("users")}>{auth.pending} inscription{auth.pending>1?'s':''} en attente</button>}
     <MobileSidebar
       open={drawerOpen}
       tab={tab}
@@ -117,7 +123,12 @@ export default function App() {
     >
       <div className="mobile-tab-background" aria-hidden="true" />
       <div className="mobile-tab-vignette" aria-hidden="true" />
-      <div className="mobile-page-layer">{page}</div>
+      <div className="mobile-page-layer">
+      {tab==="dashboard" && theme.status?.update && <button className="theme-alert" onClick={()=>setTab("mods")}>ALYA Theme · {theme.status.migration?"Migration disponible":"Version "+theme.status.latest+" disponible"} →</button>}
+      {page}</div>
+      <div className="mobile-poker" hidden={tab!=="poker"}><PokerPage key={userId} id={userId} /></div>
     </main>
   </div>;
 }
+
+import Club from "./shared/Club";

@@ -50,7 +50,7 @@ export function AuthGate(props: AuthGateProps) {
         if (!username.trim()) throw new Error("Choisis un pseudo ALYA Companion.");
         if (password.length < 8) throw new Error("Le mot de passe doit contenir au moins 8 caractères.");
         const result = await props.onSignUp(email, password, username) as { session?: unknown } | undefined;
-        if (!result?.session) setNotice("Compte créé. Confirme ton email depuis ton téléphone ou ton PC, puis reviens ici et connecte-toi.");
+        if (!result?.session) setNotice("Compte créé. Confirme ton e-mail. Tu pourras te connecter après validation par un DEV ou un Gourou.");
       } else {
         await props.onReset(email);
         setNotice("Email de récupération envoyé. Pour la récupération du mot de passe, ouvre le lien sur le PC où ALYA Companion est installé.");
@@ -93,7 +93,7 @@ export function AuthGate(props: AuthGateProps) {
         {props.recoveryMode
           ? "Choisis un nouveau mot de passe pour ton compte ALYA Companion."
           : mode === "signup"
-            ? "Crée ton identité Alya et synchronise tes données entre tes PC."
+            ? "Confirme ton e-mail, puis attends la validation de ton inscription par un DEV ou un Gourou."
             : mode === "reset"
               ? "Entre ton email et Alya t'enverra un lien de récupération."
               : "Connecte-toi pour ouvrir ALYA Companion et retrouver ta synchronisation cloud."}

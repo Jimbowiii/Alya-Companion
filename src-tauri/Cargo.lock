@@ -45,11 +45,12 @@ dependencies = [
 
 [[package]]
 name = "alya-companion"
-version = "1.0.0-rc.14"
+version = "1.0.0-rc.16"
 dependencies = [
  "aes",
  "base64 0.22.1",
  "ctr",
+ "quick-xml",
  "regex",
  "reqwest 0.12.28",
  "semver",

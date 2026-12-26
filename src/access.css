@@ -1,0 +1,225 @@
+.alyaTools {
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  color: #f5f4ff;
+  --mint: #94e9db;
+  --line: #ffffff20;
+}
+.alyaTools * {
+  box-sizing: border-box;
+}
+.alyaTools button,
+.alyaTools input,
+.alyaTools textarea,
+.accessOpen,
+.accessPing {
+  font: inherit;
+  color: inherit;
+  background: #202432;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  padding: 10px 13px;
+  min-width: 0;
+}
+.alyaTools button,
+.accessOpen,
+.accessPing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.alyaTools button:hover:not(:disabled),
+.accessOpen:hover {
+  border-color: var(--mint, #94e9db);
+  background: #303845;
+}
+.alyaTools button:disabled:not(.picker) {
+  opacity: 0.42;
+  cursor: default;
+}
+.alyaTools .danger {
+  color: #ffabbc;
+  background: #462331;
+}
+.alyaTools .mint,
+.accessPing {
+  color: #9df4e9;
+  background: #183c40;
+}
+.alyaTools small {
+  display: block;
+  color: #a6aec6;
+  font-size: 12px;
+  margin: 3px 0;
+}
+.alyaTools input,
+.alyaTools textarea {
+  background: #0e1020;
+  width: 100%;
+  margin-top: 4px;
+}
+.alyaTools textarea {
+  display: block;
+  height: 100px;
+  margin-bottom: 12px;
+}
+.alyaTools [role="alert"] {
+  color: #ffb1b8;
+}
+.alyaTools .toolsHead,
+.alyaTools .targetLine,
+.alyaTools .members > div,
+.alyaTools .filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.alyaTools .toolsHead strong {
+  font-size: 17px;
+}
+.alyaTools .toolsHead > div,
+.alyaTools .members span {
+  flex: 1;
+  min-width: 140px;
+  overflow-wrap: anywhere;
+}
+.alyaTools .targetLine,
+.alyaTools .members > div {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  justify-content: flex-start;
+}
+.alyaTools.targets {
+  padding: 14px;
+  max-height: 60vh;
+  overflow: auto;
+  background: #121422dd;
+  border-radius: 12px;
+}
+.alyaTools .targetLine .picker,
+.alyaTools .choices button {
+  flex: 1;
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 64px;
+}
+.alyaTools .targetLine span,
+.alyaTools .choices span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.alyaTools .targetLine label {
+  width: 105px;
+  color: #c7cce3;
+  font-size: 13px;
+}
+.alyaTools .targetLine input {
+  font-size: 16px;
+  color: white;
+}
+.alyaTools img {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.alyaTools.shade {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 99999;
+  background: #060813ce;
+  backdrop-filter: blur(7px);
+  padding: 12px;
+}
+.alyaTools.shade > section {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid #bfadff52;
+  background: linear-gradient(145deg, #222037, #10151f);
+  width: min(710px, 95vw);
+  max-height: 90dvh;
+  overflow: auto;
+  box-shadow: 0 12px 50px #0006;
+}
+.alyaTools .choices {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 7px;
+  max-height: 53dvh;
+  overflow: auto;
+}
+.alyaTools .members {
+  overflow: auto;
+  max-height: 52dvh;
+}
+.alyaTools .filters {
+  justify-content: flex-start;
+  gap: 5px;
+  margin: 9px 0;
+}
+.alyaTools .filters button {
+  font-size: 12px;
+  padding: 7px;
+}
+.accessOpen,
+.accessPing {
+  font-size: 13px;
+  font-weight: 600;
+}
+.accessPing {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 95;
+  box-shadow: 0 4px 20px #0006;
+}
+.mobile-admin-mobile > .accessOpen {
+  width: 100%;
+  margin-bottom: 10px;
+}
+@media (max-width: 600px) {
+  .alyaTools .targetLine {
+    gap: 6px;
+  }
+  .alyaTools .targetLine label {
+    width: 72px;
+  }
+  .alyaTools .targetLine .picker {
+    padding: 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .alyaTools .targetLine .picker small {
+    font-size: 10px;
+  }
+  .alyaTools .targetLine img {
+    width: 32px;
+    height: 34px;
+  }
+  .alyaTools .targetLine button {
+    padding: 8px;
+  }
+  .alyaTools .choices {
+    grid-template-columns: 1fr;
+  }
+  .alyaTools .members button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .alyaTools.targets {
+    max-height: none;
+  }
+  .accessPing {
+    bottom: 8px;
+  }
+  .alyaTools .toolsHead strong {
+    font-size: 14px;
+  }
+}

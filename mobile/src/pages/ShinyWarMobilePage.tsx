@@ -1,3 +1,4 @@
+import {TargetSheet} from "../shared/TargetSheet";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Minus, PackageOpen, Plus, ShoppingCart, Table2 } from "lucide-react";
 import { loadCloudShinyWar, saveCloudShinyWar } from "../shared/auth";
@@ -12,7 +13,7 @@ import shinyWarDittoEasterEgg from "../assets/easter-eggs/shinywar-ditto.png";
 import "../easter-eggs.css";
 type Character = { name: string; ditto: number };
 type Account = { account: string; characters: Character[] };
-type Sheet = "ditto" | "gtl" | "items" | "alphas" | "breeder" | "synthesis";
+type Sheet = "ditto" | "gtl" | "items" | "alphas" | "target" | "breeder" | "synthesis";
 const STORAGE_KEY = "alya-companion-shiny-war-v1";
 const TARGET = 660;
 const SHINY_WAR_EASTER_SEQUENCE: Sheet[] = ["synthesis", "items", "ditto", "alphas", "breeder", "gtl"];
@@ -114,7 +115,7 @@ export function ShinyWarMobilePage({ userId }: { userId: string }) {
 
   return <section className="mobile-page shiny-mobile-v2">
     <header className="mobile-page-header">
-      <div><span>SHINY-WARS</span><h1>{sheet==="ditto"?"Suivi Ditto":sheet==="gtl"?"GTL":sheet==="items"?"Items":sheet==="alphas"?"Alphas":sheet==="breeder"?"Breeder":"Synthèse"}</h1><p>{sheet==="ditto"?"Ta feuille Ditto synchronisée.":sheet==="gtl"?"Tes ventes à récupérer.":sheet==="items"?"Inventaire rapide des items.":sheet==="alphas"?"Tes Pokémon Alpha, synchronisés avec ALYA Cloud.":sheet==="breeder"?"Tes breeders, synchronisés avec ALYA Cloud.":"Vue globale de toute ta préparation Shiny-War."}</p></div>
+      <div><span>SHINY-WARS</span><h1>{sheet==="ditto"?"Suivi Ditto":sheet==="gtl"?"GTL":sheet==="items"?"Items":sheet==="alphas"?"Alphas":sheet==="target"?"Target":sheet==="breeder"?"Breeder":"Synthèse"}</h1><p>{sheet==="target"?"Cibles et stocks de reproduction.":sheet==="ditto"?"Ta feuille Ditto synchronisée.":sheet==="gtl"?"Tes ventes à récupérer.":sheet==="items"?"Inventaire rapide des items.":sheet==="alphas"?"Tes Pokémon Alpha, synchronisés avec ALYA Cloud.":sheet==="breeder"?"Tes breeders, synchronisés avec ALYA Cloud.":"Vue globale de toute ta préparation Shiny-War."}</p></div>
       <div className={`sync-pill ${cloudState}`}>{cloudState==="synced"?"Cloud OK":cloudState==="error"?"Local":"Sync…"}</div>
     </header>
 
@@ -124,6 +125,7 @@ export function ShinyWarMobilePage({ userId }: { userId: string }) {
       <button className={sheet==="items"?"active":""} onClick={()=>selectSheet("items")}><PackageOpen size={15}/>Items</button>
       <button className={sheet==="alphas"?"active":""} onClick={()=>selectSheet("alphas")}><span aria-hidden="true">✦</span>Alphas</button>
       <button className={sheet==="breeder"?"active":""} onClick={()=>selectSheet("breeder")}><span aria-hidden="true">◈</span>Breeder</button>
+      <button className={sheet==="target"?"active":""} onClick={()=>selectSheet("target")}><span aria-hidden="true">◎</span>Target</button>
       <button className={sheet==="synthesis"?"active":""} onClick={()=>selectSheet("synthesis")}><span aria-hidden="true">◎</span>Synthèse</button>
     </div>
 
@@ -142,11 +144,12 @@ export function ShinyWarMobilePage({ userId }: { userId: string }) {
 
     {sheet==="items" && <>
       <div className="mobile-stats"><article><strong>{ITEM_ICON_SOURCES.length}</strong><span>items</span></article><article><strong>{itemTotal.toLocaleString("fr-FR")}</strong><span>total</span></article></div>
-      <div className="mobile-card-list shiny-items-mobile-list">{ITEM_ICON_SOURCES.map((sources,index)=><article className={`mobile-card shiny-item-mobile ${SHINY_WAR_ITEM_ROWS[index]?.fossil ? "fossil" : ""}`} key={SHINY_WAR_ITEM_ROWS[index]?.key ?? index}><div className={`shiny-item-mobile-heading ${index < 8 ? "no-label" : ""}`}><div className="shiny-item-mobile-icon"><ShinyWarItemIcons sources={sources} index={index}/></div>{index >= 8 ? <strong>{ITEM_LABELS[index]}</strong> : null}</div><label className="mobile-field"><span>Quantité</span><input type="number" min="0" value={extra.itemQuantities[index]??0} onChange={e=>setExtra(cur=>({...cur,itemQuantities:cur.itemQuantities.map((q,i)=>i===index?Math.max(0,Number.parseInt(e.target.value||"0",10)||0):q)}))}/></label><div className="shiny-item-mobile-total"><span>Total</span><strong>{((extra.itemQuantities[index]??0)*ITEM_UNIT_VALUES[index]).toLocaleString("fr-FR")}</strong></div></article>)}</div>
+      <div className="mobile-card-list shiny-items-mobile-list">{ITEM_ICON_SOURCES.map((sources,index)=><article className={`mobile-card shiny-item-mobile ${SHINY_WAR_ITEM_ROWS[index]?.fossil ? "fossil" : ""}`} key={SHINY_WAR_ITEM_ROWS[index]?.key ?? index}><div className={`shiny-item-mobile-heading ${index < 7 ? "no-label" : ""}`}><div className="shiny-item-mobile-icon"><ShinyWarItemIcons sources={sources} index={index}/></div>{index >= 7 ? <strong>{ITEM_LABELS[index]}</strong> : null}</div><label className="mobile-field"><span>Quantité</span><input type="number" min="0" value={extra.itemQuantities[index]??0} onChange={e=>setExtra(cur=>({...cur,itemQuantities:cur.itemQuantities.map((q,i)=>i===index?Math.max(0,Number.parseInt(e.target.value||"0",10)||0):q)}))}/></label><div className="shiny-item-mobile-total"><span>Total</span><strong>{((extra.itemQuantities[index]??0)*ITEM_UNIT_VALUES[index]).toLocaleString("fr-FR")}</strong></div></article>)}</div>
       <div className="shiny-mobile-grand"><span>Total</span><strong>{itemTotal.toLocaleString("fr-FR")}</strong></div>
     </>}
 
     {sheet==="alphas" && <AlphaSheet rows={extra.alphaRows} onChange={(alphaRows)=>setExtra(cur=>({...cur,alphaRows}))} />}
+    {sheet==="target" && <TargetSheet key={userId} userId={userId}/>}
     {sheet==="breeder" && <BreederSheet rows={extra.breederRows} onChange={(breederRows)=>setExtra(cur=>({...cur,breederRows}))} />}
     {sheet==="synthesis" && <ShinyWarSynthesisSheet accounts={accounts} extra={extra} userId={userId} />}
 

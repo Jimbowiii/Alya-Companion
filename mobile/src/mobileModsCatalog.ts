@@ -3,7 +3,7 @@ export type MobileModEntry = { id: string; title: string; description: string; p
 
 export const MOBILE_MODS: MobileModEntry[] = [
   { id: "alya-no-cries", title: "ALYA · No Pokémon Cries", description: "Supprime les cris des Pokémon en combat.", parts: [{ label: "Mod ALYA", fallbackName: "ALYA-No-Pokemon-Cries.mod", assetName: "ALYA-No-Pokemon-Cries.mod" }] },
-  { id: "alya-shiny-sound", title: "ALYA · Shiny Sound", description: "Remplace le son de la particule shiny par la soundboard Miaou.", parts: [{ label: "Mod ALYA", fallbackName: "Alya-Shiny-Sound-Louder.mod", assetName: "Alya-Shiny-Sound-Louder.mod" }] },
+  { id: "alya-shiny-sound", title: "ALYA · Shiny Sound", description: "Remplace le son de la particule shiny par la soundboard Miaou.", parts: [{ label: "Mod ALYA", fallbackName: "ALYA-Shiny-Sound-Louder.mod", assetName: "ALYA-Shiny-Sound-Louder.mod" }] },
   { id: "followers-gen5", title: "Followers 5G", description: "Affiche les Pokémon de la 5G derrière le joueur.", parts: [{ label: "Télécharger", url: "https://www.mediafire.com/file/tsof5wg6tko16pu/PokeMMO_Gen_5_Follower_Sprites_%28Sparkly_Shiny_%26_Jump_Version%29.mod/file", fallbackName: "PokeMMO_Gen_5_Follower_Sprites.mod" }] },
   { id: "bag-hd", title: "Objets / Balls HD", description: "Icônes HD du sac inspirées des jeux Switch.", parts: [{ label: "Télécharger", url: "https://www.mediafire.com/file/r7lj31cwfrkgvbb", fallbackName: "PokeMMO_HD_Bag_Icons.mod" }] },
   { id: "music-hd", title: "Musiques HD", description: "Musiques des régions issues des versions et remakes récents.", note: "Les deux fichiers sont requis.", parts: [
