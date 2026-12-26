@@ -1,7 +1,7 @@
 {
     "name": "alya-companion-mobile",
     "private": true,
-    "version": "1.0.0-rc.16",
+    "version": "1.0.0-rc.16.1",
     "type": "module",
     "scripts": {
         "sync": "node scripts/sync-shared.mjs",
