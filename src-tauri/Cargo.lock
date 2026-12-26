@@ -45,7 +45,7 @@ dependencies = [
 
 [[package]]
 name = "alya-companion"
-version = "1.0.0-rc.16"
+version = "1.0.0-rc.16.1"
 dependencies = [
  "aes",
  "base64 0.22.1",

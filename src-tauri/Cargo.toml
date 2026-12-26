@@ -1,6 +1,6 @@
 [package]
 name = "alya-companion"
-version = "1.0.0-rc.16"
+version = "1.0.0-rc.16.1"
 description = "A lightweight companion for ALYA Theme, Surf patches and vanity previews."
 authors = ["ALYA Companion"]
 edition = "2021"
