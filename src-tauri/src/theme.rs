@@ -17,9 +17,9 @@ fn xml_version(xml: &str) -> Result<Option<String>,String> {
     let mut reader = Reader::from_str(xml);
     loop {
         match reader.read_event().map_err(|e| e.to_string())? {
-            Event::Start(root) | Event::Empty(root) if root.name().as_ref() == b"resource" => {
+            Event::Start(root) | Event::Empty(root) if root.name().as_ref() == "resource" => {
                 let attr = root.try_get_attribute("version").map_err(|e| e.to_string())?;
-                return Ok(attr.map(|a| String::from_utf8_lossy(&a.value).into_owned()));
+                return Ok(attr.map(|a| a.value.into_owned()));
             }
             Event::Decl(_) | Event::Comment(_) | Event::Text(_) => (),
             _ => return Err("info.xml invalide.".into()),
