@@ -1,0 +1,185 @@
+main {
+  padding: 4px;
+  min-height: 100dvh;
+  justify-content: flex-start;
+}
+.home {
+  margin: auto;
+  display: block;
+}
+.art {
+  display: none;
+}
+.intro,
+.lobby {
+  margin: auto;
+  padding: 16px;
+}
+.intro .row {
+  gap: 5px;
+}
+.intro button,
+.intro input {
+  font-size: 14px;
+  padding: 12px 9px;
+}
+.roster {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.roster section {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+header {
+  gap: 4px;
+  padding: 0 4px;
+  min-height: 40px;
+}
+header .brand {
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+header button {
+  min-height: 38px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+header span {
+  display: block;
+  font-size: 11px;
+  text-align: center;
+}
+.arena {
+  min-height: 336px;
+  margin: 0 auto;
+  width: min(100%, 640px);
+  container-type: size;
+  flex: 1 0 336px;
+}
+.felt {
+  inset: 8% 11%;
+  border-radius: 50% / 39%;
+}
+.seat {
+  left: var(--px) !important;
+  top: var(--py) !important;
+  width: 24%;
+  font-size: clamp(10px, min(3.1cqw, 2.4cqh), 16px);
+  line-height: 1.13;
+}
+.seat .cards {
+  height: clamp(21px, 7cqh, 54px);
+  gap: 3px;
+  margin: 0 0 2px;
+}
+.seat .card,
+.seat .card:not(.back) {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 0.74;
+  font-size: clamp(10px, 3.2cqh, 24px);
+}
+.seat .card:not(.back) span {
+  font-size: 1em;
+}
+.player {
+  padding: 2px;
+  border-radius: 9px;
+}
+.player strong {
+  white-space: nowrap;
+}
+.seat small {
+  display: block;
+  height: 1.3em;
+  font-size: 0.95em;
+  line-height: 1.3;
+}
+.center {
+  width: 46%;
+  font-size: clamp(11px, 3.4cqw, 17px);
+}
+.center small {
+  display: block;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.center .cards {
+  gap: 1.6%;
+}
+.center .cards > * {
+  width: 18%;
+  height: auto;
+  aspect-ratio: 0.72;
+  font-size: 4.15cqw;
+}
+.bank {
+  gap: 0;
+  margin-top: 3px;
+}
+.pot {
+  padding: 3px 5px;
+  min-width: 55px;
+}
+footer {
+  padding: 5px 6px;
+  font-size: 12px;
+  text-align: center;
+}
+.line {
+  font-size: 12px;
+  text-align: left;
+}
+.controls {
+  height: 82px;
+  min-height: 0;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.controls .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.controls button {
+  font-size: clamp(11px, 3.3vw, 16px);
+  padding: 4px;
+  min-height: 44px;
+  white-space: normal;
+  flex: auto;
+  line-height: 1.15;
+}
+#amount {
+  order: -1;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 34px;
+  max-width: none;
+  margin: 0;
+}
+.resultHand {
+  max-width: 100%;
+  flex-basis: 100%;
+}
+@media (max-height: 570px) {
+  header span {
+    display: none;
+  }
+  .seat .cards {
+    height: 6.4cqh;
+  }
+  .seat {
+    font-size: 10px;
+  }
+  .player {
+    padding: 1px;
+  }
+}
+html { background:#0b0f21 }
+.intro .row button { flex-shrink:0 }
+.intro > button { width:100%;margin-top:8px }
+#code { min-width:0; flex:1 }
+.seat .cards { align-items:center }

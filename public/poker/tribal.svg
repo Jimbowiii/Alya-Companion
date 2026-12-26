@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 194">
+<defs>
+<linearGradient id="red" x2="0.8" y2="1"><stop stop-color="#ff7272"/><stop offset=".43" stop-color="#e00632"/><stop offset="1" stop-color="#730320"/></linearGradient>
+<radialGradient id="blue"><stop stop-color="#283869"/><stop offset="1" stop-color="#050d25"/></radialGradient>
+<g id="wing" fill="url(#red)">
+<path d="M7 6H49L66 48 43 26 54 46Q22 34 7 6M16 11L43 21 36 11Z" fill-rule="evenodd"/>
+<path d="M6 17Q18 41 50 51Q32 51 24 61L34 48Q13 45 6 76L22 54 6 95Z"/>
+<path d="M11 92L30 59 20 86 31 76 21 97Z"/>
+<path d="M56 5L68 30V12Z" fill="#ffb6a1"/>
+<path d="M7 8Q28 39 61 51M7 87L20 65" fill="none" stroke="#fd869a" stroke-width="1.5"/>
+</g>
+<g id="pair"><use href="#wing"/><use href="#wing" transform="translate(140) scale(-1 1)"/></g>
+</defs>
+<rect width="140" height="194" rx="12" fill="url(#blue)"/>
+<rect x="3" y="3" width="134" height="188" rx="10" stroke="#f0415a" stroke-width="3" fill="none"/>
+<use href="#pair"/><use href="#pair" transform="rotate(180 70 97)"/>
+<path d="M70 39L123 97 70 155 17 97Z" stroke="#df2745" stroke-width="3" fill="#060c22"/>
+</svg>
