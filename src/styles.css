@@ -3876,7 +3876,7 @@ button.staff-user-row:hover { transform:translateY(-1px); border-color:var(--acc
   overflow: hidden;
   background-color: #0a0c19;
 }
-.poker-content > .poker-frame {
+.poker-content .poker-frame {
   position: absolute;
   inset: 0;
   display: block;
