@@ -1,3 +1,9 @@
+## [1.0.0-rc.16.2] - 2026-12-27
+
+- Sur PC, le salon et la table de poker occupent tout l’espace disponible, même quand la barre latérale change de taille.
+- Le retour à la table après un changement d’onglet conserve la partie en cours.
+- Android garde sa table en portrait. Cette mise à jour ne modifie ni les règles ni les comptes.
+
 ## [1.0.0-rc.16.1] - 2026-12-26
 
 - Correction de la compilation Windows du lecteur de version XML.
